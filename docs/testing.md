@@ -7,6 +7,11 @@
 - The Android 17 emulator displayed the real Nearby devices prompt. After approval, the system registered the HID application and granted a 120-second visibility request. These checks used the Android Bluetooth service.
 - The emulator test uses a separate controller test APK with a simulated host for swipes, right-click, drag and drop, Ctrl+Tab, live Gboard input, Ctrl+C, Backspace, Enter, F12 and text composition. It checks a 375 dp wide phone, landscape controls and a 2408 × 1720 tablet viewport at 320 dpi. The tablet check opens the keyboard with one tap. A separate input connection test checks unfinished words, Tab ordering, canceled drafts, stale callbacks, uppercase shortcuts and rejected characters. The screenshots show the emulator, with a simulated Ubuntu host for the controls. The normal APK handles the HID registration and cancellation checks.
 
+## v0.2.0 checks
+
+- [GesturesTest](../tests/GesturesTest.java) feeds time-stamped touch sequences to the recognizer. It checks button reports and releases, shortcut mappings, acceleration, pinch direction, interrupted motion, reversal after a flick and cancellation during a drag.
+- The emulator checks the settings dialog, changes scroll speed and computer type, moves the pointer on the mini trackpad, then types on Gboard without switching tabs. The simulated host verifies that both inputs arrive. The emulator also accepted an in-place upgrade from v0.1.2 to v0.2.0.
+
 ## Input latency checks
 
 The [latency guide](latency.md) explains the sender and its measurements. The JVM test blocks the first Bluetooth send and queues a burst of movement, drag and keyboard events. The caller must stay responsive. The test checks movement totals, report count, click boundaries, key order and cancellation on disconnect. It cannot measure wireless latency.
@@ -27,11 +32,14 @@ The script checks the AVD name, builds and installs the test APK, installs Glide
 
 Repeat this checklist on a physical Android phone and the OnePlus Pad Go against Windows, Ubuntu and macOS. Record OS builds, controller firmware and Bluetooth adapters. None of these physical combinations has been verified yet.
 
-1. Open GlideKey and check for **HID ready**. Pair from the computer, confirm the displayed code, and check the host name on the controller.
+1. Open GlideKey, tap **Connect a computer** or **Other computers**, and check for **HID ready**. Pair from the computer, confirm the displayed code, and check the host name on the controller.
 2. Open a blank text editor with US English selected. Type `Hello, world! 123 @ #`. Toggle Caps Lock on the computer and repeat using **Type text**. Verify letter case and punctuation.
 3. Move the pointer, test both clicks, scroll with two fingers, and drag a selection. Tap **Drop**. Verify movement no longer changes the selection.
 4. Try Ctrl+A on Windows or Linux and Command+A on macOS. Type another letter to confirm the modifier was released.
 5. End the session, reconnect from the paired list, then switch apps during a drag. Check that no button remains held and no queued text reaches a new connection.
 6. On the tablet, rotate between portrait and landscape. Check both panels with the tablet’s normal display scaling.
+7. End the connection and tap **Reconnect to …**. Check that the same computer receives input and that **Other computers** opens pairing. Remove the bond on the Android test device and verify that quick reconnect disappears.
+8. Select the computer type in Settings. Try the [gesture table](../README.md#trackpad-settings) in a browser with two workspaces. Stop a flick with a tap over a link and confirm the link stays closed.
+9. Toggle acceleration, natural scrolling, haptics and the mini trackpad. Reopen GlideKey and confirm the settings persist. Enable **Keep screen awake**, wait past the usual screen timeout, then end the session and verify normal screen timeout returns.
 
 If registration works but the paired desktop never recognizes input, note whether the host lists the Android device as a keyboard or mouse and whether the app displays the connected host. Registration, pairing and input delivery are distinct checks.
