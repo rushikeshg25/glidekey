@@ -57,10 +57,25 @@ public final class InputTest {
         input.release();
         check(Arrays.equals(sent.get(6), new byte[4]));
         check(Arrays.equals(sent.get(7), new byte[8]));
+        sent.clear();
+        input.click(2);
+        check(Arrays.equals(sent.get(0), Hid.bytes(2, 0, 0, 0)));
+        check(Arrays.equals(sent.get(1), new byte[4]));
+        sent.clear();
+        input.move(0, 0, 0.75f);
+        check(sent.isEmpty());
+        input.move(0, 0, 0.25f);
+        check(Arrays.equals(sent.get(0), Hid.bytes(0, 0, 0, 1)));
+        input.button(1);
+        input.capsLock = true;
         input.boot = true;
         check(input.mouse(1, 2, 3).length == 3);
         input.reset();
-        check(!input.boot && !input.capsLock);
+        check(!input.boot && !input.capsLock && Arrays.equals(input.mouse(0, 0, 0), new byte[4]));
+        int[] attempts = {0};
+        Input failed = new Input((report, bytes) -> { attempts[0]++; return false; });
+        failed.move(-600, 500, 0);
+        check(attempts[0] == 1);
         check(!new Input((report, bytes) -> false).type(new byte[8]));
         System.out.println("PASS: report sizes, 95 ASCII keys, modifiers, motion and releases");
     }
