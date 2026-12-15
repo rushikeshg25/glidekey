@@ -39,6 +39,12 @@ final class ReportSender implements Input.Sink {
         return true;
     }
 
+    @Override public synchronized void finishMotion() {
+        // A lifted finger cannot contribute another sample to this gesture.
+        if (!pending.isEmpty()) pending.getLast().flush = true;
+        notifyAll();
+    }
+
     synchronized boolean failed() { return failed; }
 
     @Override public synchronized boolean busy() { return running && !failed && !stopped; }
@@ -54,7 +60,7 @@ final class ReportSender implements Input.Sink {
                 }
                 // Limit motion-only traffic to 125 Hz. A click or key wakes us immediately.
                 long remaining = nextMove - System.nanoTime();
-                if (report.motion && pending.size() == 1 && remaining > 0) {
+                if (report.motion && !report.flush && pending.size() == 1 && remaining > 0) {
                     try {
                         TimeUnit.NANOSECONDS.timedWait(this, remaining);
                     } catch (InterruptedException interrupted) {
@@ -97,6 +103,7 @@ final class ReportSender implements Input.Sink {
         final int id;
         final byte[] data;
         final boolean motion;
+        boolean flush;
 
         Report(int id, byte[] data) {
             this.id = id;
@@ -106,7 +113,7 @@ final class ReportSender implements Input.Sink {
         }
 
         boolean merge(Report next) {
-            if (!motion || !next.motion || data[0] != next.data[0] ||
+            if (flush || !motion || !next.motion || data[0] != next.data[0] ||
                     data.length != next.data.length) return false;
             for (int i = 1; i < data.length; i++)
                 if (Math.abs(data[i] + next.data[i]) > 127) return false;

@@ -52,10 +52,13 @@ def smoke():
     apk_builder.build(controller_test=True)
     adb("install", "-r", str(build / "controller-test.apk"))
     adb("install", "-r", "-g", str(build / "glidekey-debug.apk"))
+    shell("settings", "put", "secure", "show_ime_with_hard_keyboard", "1")
     screen("750x1624", "320")
     shell("am", "start", "-W", "-n", app + "/.MainActivity")
     find("Connect a computer")
     capture("phone")
+    tap("How to pair")
+    tap("Got it")
     shell("am", "start", "-W", "-n", "dev.glidekey.test/dev.glidekey.ControllerTestActivity")
     find("Drag")
     capture("trackpad")
@@ -66,6 +69,17 @@ def smoke():
     tap("Right")
     find("Right click")
     tap("Keyboard")
+    find("Typing directly on your computer")
+    # US Gboard on the test AVD, at the fixed phone resolution above.
+    shell("input", "tap", "375", "1285")
+    find("Live g")
+    shell("input", "tap", "690", "1380")
+    find("Backspace")
+    shell("input", "tap", "685", "1470")
+    find("Enter")
+    tap("Ctrl")
+    shell("input", "tap", "298", "1380")
+    find("Copy")
     tap("Ctrl")
     tap("Tab")
     find("Ctrl Tab 1")
@@ -79,11 +93,20 @@ def smoke():
     screen("1624x750", "320")
     find("End")
     capture("landscape")
+    tap("Keyboard")
+    find("Typing directly on your computer")
+    find("Ctrl")
+    capture("landscape-typing")
+    shell("input", "keyevent", "BACK")
     screen("2408x1720", "320")
     find("Type text")
     find("Drag")
-    assert find("F12")[3] < 1720
+    tap("Tap to type on your computer")
+    find("Typing directly on your computer")
     capture("tablet")
+    tap("Fn")
+    tap("F12")
+    find("F12 pressed")
     tap("Type text")
     find("Text to type")
     shell("input", "text", "GlideKey42")
@@ -96,6 +119,9 @@ def smoke():
     capture("paired")
     tap("Cancel")
     find("Connect a computer")
+    shell("am", "start", "-W", "-S", "-n", "dev.glidekey.test/dev.glidekey.ControllerTestActivity",
+          "--ez", "imeTest", "true")
+    find("Composition passed")
     print("PASS: local input, rotation, tablet typing, HID registration and cancellation")
 
 
@@ -105,8 +131,13 @@ if __name__ == "__main__":
     serial = parser.parse_args().serial
     if not re.fullmatch(r"emulator-\d+", serial) or adb("emu", "avd", "name").splitlines()[0] != b"GlideKeyTest":
         raise SystemExit("Expected disposable GlideKeyTest emulator")
+    ime_setting = shell("settings", "get", "secure", "show_ime_with_hard_keyboard")
     try:
         smoke()
     finally:
+        if ime_setting == "null":
+            shell("settings", "delete", "secure", "show_ime_with_hard_keyboard")
+        else:
+            shell("settings", "put", "secure", "show_ime_with_hard_keyboard", ime_setting)
         shell("wm", "size", "reset")
         shell("wm", "density", "reset")

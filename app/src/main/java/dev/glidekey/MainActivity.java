@@ -40,11 +40,7 @@ public final class MainActivity extends Activity {
         adapter = getSystemService(BluetoothManager.class).getAdapter();
         root = new FrameLayout(this);
         root.setBackgroundColor(BG);
-        root.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetTop(),
-                insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
-            return insets;
-        });
+        Ui.fitWindow(root);
         setContentView(root);
         IntentFilter filter = new IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(bonds, filter, RECEIVER_EXPORTED);
@@ -195,7 +191,22 @@ public final class MainActivity extends Activity {
         ui.pad(page, 24, 24);
         scroll.addView(page);
         boolean ready = session != null && session.ready;
-        ui.add(page, ui.heading(ready ? "HID ready" : "Bluetooth"), 0, 0);
+        boolean home = !ready && (session == null || session.error != null);
+        if (home) {
+            ImageView icon = new ImageView(this);
+            icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
+            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(ui.dp(72), ui.dp(72));
+            size.gravity = Gravity.CENTER_HORIZONTAL;
+            page.addView(icon, size);
+            TextView title = ui.label("GlideKey", 34, TEXT, true);
+            title.setGravity(Gravity.CENTER);
+            ui.add(page, title, 0, 18);
+            TextView subtitle = ui.label("Bluetooth keyboard & trackpad", 17, MUTED, false);
+            subtitle.setGravity(Gravity.CENTER);
+            ui.add(page, subtitle, 0, 6);
+        } else {
+            ui.add(page, ui.heading(ready ? "HID ready" : "Bluetooth"), 0, 0);
+        }
         if (session != null && session.error != null) {
             timer.removeCallbacks(expired);
             notice = session.error;
@@ -203,25 +214,25 @@ public final class MainActivity extends Activity {
         if (notice != null) ui.add(page, ui.label(notice, 16, notice.startsWith("Visible for") ? MINT : WARNING, false), 0, 24);
         if (ready) {
             devices(page);
-        } else if (session == null || session.error != null) {
-            ui.add(page, ui.label("Keyboard & trackpad", 32, TEXT, true), 0, 32);
-            ui.add(page, ui.label("Control your computer over Bluetooth. No desktop app needed.", 17, MUTED, false), 0, 12);
-            LinearLayout tips = ui.box(false);
-            ui.pad(tips, 20, 20);
-            tips.setBackground(ui.shape(PANEL, 22));
-            ui.add(tips, ui.label("01    Allow Nearby devices", 17, MINT, true), 0, 0);
-            ui.add(tips, ui.label("GlideKey checks whether Android can act as a Bluetooth input device.", 15, MUTED, false), 0, 8);
-            ui.add(tips, ui.label("02    Pair from your computer", 17, MINT, true), 0, 20);
-            ui.add(tips, ui.label("Open Bluetooth settings on Windows, Linux or macOS. Keep GlideKey open.", 15, MUTED, false), 0, 8);
-            ui.add(page, tips, 0, 24);
-            ui.add(page, ui.action(notice == null ? "Connect a computer" : "Try again", true, this::start), 0, 24);
+        } else if (home) {
+            ui.add(page, ui.action(notice == null ? "Connect a computer" : "Try again", true, this::start), 0, 36);
+            Button help = ui.action("How to pair", false, () -> new android.app.AlertDialog.Builder(this)
+                .setTitle("Pair your computer")
+                .setMessage("1. Tap Connect a computer and allow Nearby devices if prompted.\n\n"
+                    + "2. Tap Make visible for 2 minutes.\n\n"
+                    + "3. Select this device in your computer’s Bluetooth settings. Confirm the code on both devices.")
+                .setPositiveButton("Got it", null).show());
+            help.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(SOFT), null, ui.shape(PANEL, 14)));
+            help.setTextColor(MUTED);
+            ui.add(page, help, 0, 6);
             if (!allowed() && notice != null) ui.add(page, ui.action("App settings", false,
                 () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     android.net.Uri.parse("package:" + getPackageName())))), 0, 10);
         } else {
             ui.add(page, ui.label("Checking Bluetooth HID support…", 20, TEXT, true), 0, 28);
         }
-        if (session != null) ui.add(page, ui.action("Cancel", false, () -> {
+        if (session != null && !home) ui.add(page, ui.action("Cancel", false, () -> {
             stop();
             notice = null;
             render();
