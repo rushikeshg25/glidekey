@@ -15,14 +15,17 @@ final class Input {
     private float x, y, wheel;
     boolean capsLock;
     boolean boot;
+    int generation; // A key or button interrupts any inertial scroll.
 
     Input(Sink sink) { this.sink = sink; }
 
     boolean type(byte[] key) {
+        generation++;
         return sink.send(Hid.KEYBOARD, key) && sink.send(Hid.KEYBOARD, new byte[8]);
     }
 
     boolean button(int mask) {
+        generation++;
         buttons = mask;
         return sink.send(Hid.MOUSE, mouse(0, 0, 0));
     }
@@ -34,6 +37,8 @@ final class Input {
     void move(float dx, float dy, float scroll) {
         x += dx;
         y += dy;
+        // An unfinished wheel step from a flick must not swallow the first reverse step.
+        if (wheel * scroll < 0) wheel = 0;
         wheel += boot ? 0 : scroll;
         while (Math.abs(x) >= 1 || Math.abs(y) >= 1 || Math.abs(wheel) >= 1) {
             int a = step(x), b = step(y), c = step(wheel);

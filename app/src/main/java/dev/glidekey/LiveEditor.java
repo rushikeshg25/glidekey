@@ -36,11 +36,14 @@ final class LiveEditor extends TextView {
                 ? insets.isVisible(android.view.WindowInsets.Type.ime())
                 : insets.getSystemWindowInsetBottom() > ui.dp(120);
             live = shown;
+            keyboard.updatePad();
             if (connection == null || connection.getEditable().length() == 0) hint();
             return insets;
         });
         hint();
     }
+
+    boolean isLive() { return live; }
 
     void open() {
         if (!isAttachedToWindow()) return;

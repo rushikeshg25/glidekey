@@ -27,7 +27,8 @@ final class Session extends BluetoothHidDevice.Callback implements BluetoothProf
         this.changed = changed;
     }
 
-    void start() {
+    void start(BluetoothDevice reconnect) {
+        pending = reconnect;
         main.postDelayed(() -> fail("HID Device did not respond. Check Bluetooth and close other remote apps."), 12000);
         if (!adapter.getProfileProxy(context, this, HID_DEVICE))
             fail("This Android device does not offer Bluetooth HID Device mode.");
@@ -60,6 +61,12 @@ final class Session extends BluetoothHidDevice.Callback implements BluetoothProf
         ready = true;
         for (BluetoothDevice device : hid.getConnectedDevices()) {
             onConnectionStateChanged(device, STATE_CONNECTED);
+            if (host != null) return;
+        }
+        if (pending != null) {
+            BluetoothDevice target = pending;
+            pending = null;
+            connect(target);
             return;
         }
         changed.run();

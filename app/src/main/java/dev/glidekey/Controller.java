@@ -15,9 +15,8 @@ final class Controller {
     private final boolean split, shortScreen;
     private boolean keyboard;
     private Keyboard keys;
-    private int speed = 1;
+    private android.app.AlertDialog settings;
     private Trackpad trackpad;
-    private static final float[] SPEEDS = {0.75f, 1.5f, 3f};
     private static final String[] SPEED_LABELS = {"Speed  ½×", "Speed  1×", "Speed  2×"};
 
     Controller(Ui ui, Input input, Composer composer, String host, Runnable exit) {
@@ -30,6 +29,13 @@ final class Controller {
         shortScreen = ui.context.getResources().getConfiguration().screenHeightDp < 480;
         split = width >= 936 && !shortScreen;
         root = ui.box(false);
+        root.setKeepScreenOn(ui.options.awake);
+        root.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            public void onViewAttachedToWindow(View v) {}
+            public void onViewDetachedFromWindow(View v) {
+                if (settings != null) settings.dismiss();
+            }
+        });
         ui.pad(root, split ? 24 : 16, shortScreen ? 6 : 16);
     }
 
@@ -47,17 +53,31 @@ final class Controller {
         if (!split && shortScreen)
             ui.add(top, ui.action(keyboard ? "Trackpad" : "Keyboard", false, () -> tab(!keyboard)), 0, 8);
         if (!keyboard) {
-            Button sensitivity = ui.action(SPEED_LABELS[speed], false, () -> {});
-            sensitivity.setContentDescription("Pointer speed, " + SPEED_LABELS[speed]);
+            Button sensitivity = ui.action(SPEED_LABELS[ui.options.speed], false, () -> {});
+            sensitivity.setContentDescription("Pointer speed, " + SPEED_LABELS[ui.options.speed]);
             sensitivity.setOnClickListener(v -> {
-                speed = (speed + 1) % SPEEDS.length;
-                trackpad.speed = SPEEDS[speed];
+                int speed = (ui.options.speed + 1) % SPEED_LABELS.length;
+                ui.options.speed = speed;
+                Preferences.store(ui.context).edit().putInt("speed", speed).apply();
                 sensitivity.setText(SPEED_LABELS[speed]);
                 sensitivity.setContentDescription("Pointer speed, " + SPEED_LABELS[speed]);
             });
             ui.pad(sensitivity, 8, 8);
             ui.add(top, sensitivity, 0, 6);
         }
+        Button prefs = ui.action("⚙︎", false, () -> {
+            if (trackpad != null) trackpad.cancelMotion();
+            if (keys != null && !keys.preparePointer()) return;
+            settings = new Preferences(ui).show(() -> {
+                root.setKeepScreenOn(ui.options.awake);
+                if (keys != null) keys.updatePad();
+            });
+        });
+        prefs.setContentDescription("Settings");
+        prefs.setTextSize(22);
+        prefs.setMinWidth(ui.dp(48));
+        ui.pad(prefs, 4, 0);
+        ui.add(top, prefs, 0, 6);
         ui.add(top, ui.action("End", false, exit), 0, 8);
         ui.add(root, top, 0, 0);
         if (shortScreen) {
@@ -116,17 +136,18 @@ final class Controller {
 
     private LinearLayout pad() {
         LinearLayout panel = ui.box(false);
-        Trackpad pad = new Trackpad(ui, input);
+        Trackpad pad = new Trackpad(ui, input, false);
         trackpad = pad;
-        pad.speed = SPEEDS[speed];
+        if (split) pad.beforeTouch = keys::preparePointer;
         ui.add(panel, pad, 1, 0);
         LinearLayout buttons = ui.box(true);
         Button drag = ui.action("Drag", false, () -> {});
-        Button left = ui.action("Left", false, () -> input.click(1));
-        Button right = ui.action("Right", false, () -> input.click(2));
+        Button left = ui.action("Left", false, () -> { input.click(1); ui.tick(pad); });
+        Button right = ui.action("Right", false, () -> { input.click(2); ui.tick(pad); });
         drag.setOnClickListener(v -> {
             boolean active = !v.isSelected();
             pad.drag(active);
+            ui.tick(v);
             v.setSelected(active);
             ui.paint(drag, active);
             drag.setText(active ? "Drop" : "Drag");

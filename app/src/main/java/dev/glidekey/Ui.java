@@ -17,7 +17,16 @@ final class Ui {
         DARK = 0xff0c2822, SOFT = 0xff203e3c, WARNING = 0xffffc390;
     final Context context;
 
-    Ui(Context context) { this.context = context; }
+    final Gestures.Options options;
+
+    Ui(Context context) {
+        this.context = context;
+        options = Preferences.read(context);
+    }
+
+    void tick(View v) {
+        if (options.haptics) v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+    }
 
     static void fitWindow(View root) {
         root.setOnApplyWindowInsetsListener((v, insets) -> {
