@@ -1,0 +1,33 @@
+package dev.glidekey;
+
+/** Bluetooth HID report IDs are passed separately to Android. */
+final class Hid {
+    static final int KEYBOARD = 1, MOUSE = 2;
+
+    static byte[] descriptor() {
+        return bytes(
+            // Keyboard: eight modifiers, one reserved byte, six key slots.
+            0x05, 1, 0x09, 6, 0xa1, 1, 0x85, KEYBOARD,
+            0x05, 7, 0x19, 0xe0, 0x29, 0xe7, 0x15, 0, 0x25, 1,
+            0x75, 1, 0x95, 8, 0x81, 2,
+            0x75, 8, 0x95, 1, 0x81, 1,
+            // Num, Caps, Scroll, Compose and Kana LEDs, then padding.
+            0x05, 8, 0x19, 1, 0x29, 5, 0x75, 1, 0x95, 5, 0x91, 2,
+            0x75, 3, 0x95, 1, 0x91, 1,
+            0x05, 7, 0x19, 0, 0x29, 0x65, 0x15, 0, 0x25, 0x65,
+            0x75, 8, 0x95, 6, 0x81, 0, 0xc0,
+            // Mouse: three buttons, five padding bits, relative X, Y and wheel.
+            0x05, 1, 0x09, 2, 0xa1, 1, 0x85, MOUSE, 0x09, 1, 0xa1, 0,
+            0x05, 9, 0x19, 1, 0x29, 3, 0x15, 0, 0x25, 1,
+            0x75, 1, 0x95, 3, 0x81, 2, 0x75, 5, 0x95, 1, 0x81, 1,
+            0x05, 1, 0x09, 0x30, 0x09, 0x31, 0x09, 0x38,
+            0x15, 0x81, 0x25, 0x7f, 0x75, 8, 0x95, 3, 0x81, 6,
+            0xc0, 0xc0);
+    }
+
+    static byte[] bytes(int... values) {
+        byte[] result = new byte[values.length];
+        for (int i = 0; i < values.length; i++) result[i] = (byte) values[i];
+        return result;
+    }
+}
