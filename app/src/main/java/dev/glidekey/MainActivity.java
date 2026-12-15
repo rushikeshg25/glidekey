@@ -18,7 +18,13 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private Session session;
     private String notice;
-    private static final int ACCESS = 10, ENABLE = 11;
+    private static final int ACCESS = 10, ENABLE = 11, VISIBLE = 12;
+    private boolean requestingVisibility;
+    private final BroadcastReceiver bonds = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (session != null && session.ready && session.host == null) render();
+        }
+    };
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -32,6 +38,9 @@ public final class MainActivity extends Activity {
             return insets;
         });
         setContentView(root);
+        IntentFilter filter = new IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(bonds, filter, RECEIVER_EXPORTED);
+        else registerReceiver(bonds, filter);
         render();
     }
 
@@ -70,6 +79,13 @@ public final class MainActivity extends Activity {
 
     @Override protected void onActivityResult(int code, int result, Intent data) {
         super.onActivityResult(code, result, data);
+        if (code == VISIBLE) {
+            requestingVisibility = false;
+            notice = result > 0 ? "Visible for " + result + " seconds. Confirm the matching code on both devices."
+                : "Visibility cancelled. You can still use paired computers.";
+            if (session != null) session.error = null;
+            render();
+        }
         if (code == ENABLE) {
             if (result == RESULT_OK) start();
             else {
@@ -86,6 +102,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onStop() {
         super.onStop();
+        if (requestingVisibility) return;
         stop();
         render();
     }
@@ -93,6 +110,44 @@ public final class MainActivity extends Activity {
     @Override public void onConfigurationChanged(Configuration configuration) {
         super.onConfigurationChanged(configuration);
         render();
+    }
+
+    @Override protected void onDestroy() {
+        unregisterReceiver(bonds);
+        stop();
+        super.onDestroy();
+    }
+
+    private String name(BluetoothDevice device) {
+        String label = device.getName();
+        return label == null || label.trim().isEmpty() ? device.getAddress() : label;
+    }
+
+    private void devices(LinearLayout page) {
+        if (session.host != null) {
+            ui.add(page, ui.label("Connected to " + name(session.host), 24, TEXT, true), 0, 24);
+            return;
+        }
+        if (session.pending != null) {
+            ui.add(page, ui.label("Connecting to " + name(session.pending) + "…", 22, TEXT, true), 0, 24);
+            return;
+        }
+        ui.add(page, ui.label("Pair a computer", 30, TEXT, true), 0, 28);
+        ui.add(page, ui.label("Make this device visible, then choose “" + adapter.getName()
+            + "” in your computer’s Bluetooth settings. Only accept a pairing you started.", 16, MUTED, false), 0, 12);
+        ui.add(page, ui.action("Make visible for 2 minutes", true, () -> {
+            requestingVisibility = true;
+            startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
+                .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120), VISIBLE);
+        }), 0, 20);
+        ui.add(page, ui.label("Paired devices", 19, TEXT, true), 0, 28);
+        java.util.Set<BluetoothDevice> paired = adapter.getBondedDevices();
+        if (paired.isEmpty()) ui.add(page, ui.label("Your computer will appear here after pairing.", 15, MUTED, false), 0, 8);
+        for (BluetoothDevice device : paired) {
+            String address = device.getAddress();
+            ui.add(page, ui.action(name(device) + "  ·  " + address.substring(address.length() - 5),
+                false, () -> session.connect(device)), 0, 10);
+        }
     }
 
     private void render() {
@@ -109,7 +164,7 @@ public final class MainActivity extends Activity {
         if (session != null && session.error != null) notice = session.error;
         if (notice != null) ui.add(page, ui.label(notice, 16, WARNING, false), 0, 24);
         if (ready) {
-            ui.add(page, ui.label("Ready to pair", 30, TEXT, true), 0, 28);
+            devices(page);
         } else if (session == null || session.error != null) {
             ui.add(page, ui.label("Your computer,\nat your fingertips.", 32, TEXT, true), 0, 32);
             ui.add(page, ui.label("Use this device as a keyboard and trackpad. No desktop app needed.", 17, MUTED, false), 0, 12);
