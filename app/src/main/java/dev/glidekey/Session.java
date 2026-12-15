@@ -89,6 +89,7 @@ final class Session extends BluetoothHidDevice.Callback implements BluetoothProf
             pending = null;
             error = null;
             host = device;
+            leds = 0;
             input.reset();
             changed.run();
         } else if (state == STATE_DISCONNECTED && (device.equals(host) || device.equals(pending))) {
@@ -98,6 +99,52 @@ final class Session extends BluetoothHidDevice.Callback implements BluetoothProf
             error = "Computer disconnected. Select a paired device to reconnect.";
             changed.run();
         }
+    }
+
+    private byte leds;
+
+    @Override public void onGetReport(BluetoothDevice device, byte type, byte id, int size) {
+        if (!device.equals(host)) return;
+        byte[] report = null;
+        if (type == BluetoothHidDevice.REPORT_TYPE_INPUT) {
+            if (id == Hid.KEYBOARD) report = new byte[8];
+            if (id == Hid.MOUSE) report = input.mouse(0, 0, 0);
+        } else if (type == BluetoothHidDevice.REPORT_TYPE_OUTPUT && id == Hid.KEYBOARD) {
+            report = new byte[]{leds};
+        }
+        if (report == null) {
+            hid.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID);
+            return;
+        }
+        if (size > 0 && size < report.length) report = java.util.Arrays.copyOf(report, size);
+        hid.replyReport(device, type, id, report);
+    }
+
+    @Override public void onSetReport(BluetoothDevice device, byte type, byte id, byte[] data) {
+        if (!device.equals(host)) return;
+        if (type != BluetoothHidDevice.REPORT_TYPE_OUTPUT || id != Hid.KEYBOARD) {
+            hid.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_RPT_ID);
+        } else if (data == null || data.length != 1) {
+            hid.reportError(device, BluetoothHidDevice.ERROR_RSP_INVALID_PARAM);
+        } else {
+            onInterruptData(device, id, data);
+            hid.reportError(device, BluetoothHidDevice.ERROR_RSP_SUCCESS);
+        }
+    }
+
+    @Override public void onInterruptData(BluetoothDevice device, byte id, byte[] data) {
+        if (device.equals(host) && id == Hid.KEYBOARD && data != null && data.length == 1) {
+            leds = data[0];
+            input.capsLock = (leds & 2) != 0;
+        }
+    }
+
+    @Override public void onSetProtocol(BluetoothDevice device, byte protocol) {
+        if (device.equals(host)) input.boot = protocol == BluetoothHidDevice.PROTOCOL_BOOT_MODE;
+    }
+
+    @Override public void onVirtualCableUnplug(BluetoothDevice device) {
+        onConnectionStateChanged(device, STATE_DISCONNECTED);
     }
 
     private boolean send(int id, byte[] bytes) {
