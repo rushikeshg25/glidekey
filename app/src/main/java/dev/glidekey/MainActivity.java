@@ -22,6 +22,13 @@ public final class MainActivity extends Activity {
     private String notice;
     private static final int ACCESS = 10, ENABLE = 11, VISIBLE = 12;
     private boolean requestingVisibility;
+    private final Handler timer = new Handler(Looper.getMainLooper());
+    private final Runnable expired = () -> {
+        if (session != null && session.ready && session.host == null) {
+            notice = "Visibility ended. Make this device visible again if pairing did not finish.";
+            render();
+        }
+    };
     private final BroadcastReceiver bonds = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if (session != null && session.ready && session.host == null) render();
@@ -85,7 +92,11 @@ public final class MainActivity extends Activity {
             requestingVisibility = false;
             notice = result > 0 ? "Visible for " + result + " seconds. Confirm the matching code on both devices."
                 : "Visibility cancelled. You can still use paired computers.";
-            if (session != null) session.error = null;
+            timer.removeCallbacks(expired);
+            if (session != null && session.ready) {
+                session.error = null;
+                if (result > 0) timer.postDelayed(expired, result * 1000L);
+            }
             render();
         }
         if (code == ENABLE) {
@@ -98,14 +109,25 @@ public final class MainActivity extends Activity {
     }
 
     private void stop() {
+        timer.removeCallbacks(expired);
+        composer.dismiss();
         if (session != null) session.close();
         session = null;
         practice = false;
     }
 
+    @Override protected void onPause() {
+        composer.dismiss();
+        if (session != null && session.host != null) {
+            render();
+        }
+        super.onPause();
+    }
+
     @Override protected void onStop() {
         super.onStop();
         if (requestingVisibility) return;
+        notice = null;
         stop();
         render();
     }
@@ -165,6 +187,8 @@ public final class MainActivity extends Activity {
             return;
         }
         if (session != null && session.host != null) {
+            timer.removeCallbacks(expired);
+            notice = null;
             session.input.release();
             showController(session.input, name(session.host));
             return;
@@ -178,7 +202,10 @@ public final class MainActivity extends Activity {
         scroll.addView(page);
         boolean ready = session != null && session.ready;
         ui.add(page, ui.heading(ready ? "HID ready" : "Bluetooth"), 0, 0);
-        if (session != null && session.error != null) notice = session.error;
+        if (session != null && session.error != null) {
+            timer.removeCallbacks(expired);
+            notice = session.error;
+        }
         if (notice != null) ui.add(page, ui.label(notice, 16, WARNING, false), 0, 24);
         if (ready) {
             devices(page);

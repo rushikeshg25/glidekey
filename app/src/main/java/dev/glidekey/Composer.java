@@ -26,16 +26,19 @@ final class Composer {
         text.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
         text.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
         text.setSaveEnabled(false);
+        android.widget.FrameLayout frame = new android.widget.FrameLayout(ui.context);
+        ui.pad(frame, 22, 8);
+        frame.addView(text);
         dialog = new AlertDialog.Builder(ui.context)
             .setTitle("Type text")
             .setMessage("Use a US keyboard layout on your computer. Each new line presses Enter.")
-            .setView(text, ui.dp(22), ui.dp(8), ui.dp(22), 0)
+            .setView(frame)
             .setPositiveButton("Send", null).setNegativeButton("Cancel", null).create();
         dialog.setOnDismissListener(d -> handler.removeCallbacksAndMessages(null));
         dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
         dialog.show();
         text.requestFocus();
-        dialog.getButton(-1).setOnClickListener(v -> {
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
             String value = text.getText().toString();
             if (value.isEmpty()) {
                 text.setError("Enter some text first.");

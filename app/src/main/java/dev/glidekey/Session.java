@@ -59,12 +59,14 @@ final class Session extends BluetoothHidDevice.Callback implements BluetoothProf
         ready = true;
         for (BluetoothDevice device : hid.getConnectedDevices()) {
             onConnectionStateChanged(device, STATE_CONNECTED);
+            return;
         }
         changed.run();
     }
 
     void connect(BluetoothDevice device) {
         if (!ready || pending != null || host != null) return;
+        error = null;
         pending = device;
         if (!hid.connect(device)) {
             pending = null;
@@ -163,8 +165,8 @@ final class Session extends BluetoothHidDevice.Callback implements BluetoothProf
 
     void close() {
         if (closed) return;
-        main.removeCallbacksAndMessages(null);
         if (host != null) input.release();
+        main.removeCallbacksAndMessages(null);
         closed = true;
         ready = false;
         if (hid != null) {
