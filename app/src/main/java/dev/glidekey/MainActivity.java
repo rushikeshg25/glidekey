@@ -30,7 +30,7 @@ public final class MainActivity extends Activity {
     };
     private final BroadcastReceiver bonds = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
-            if (session != null && session.ready && session.host == null) render();
+            if (session == null || (session.ready && session.host == null)) render();
         }
     };
 
@@ -54,7 +54,9 @@ public final class MainActivity extends Activity {
             && checkSelfPermission(Manifest.permission.BLUETOOTH_ADVERTISE) == PackageManager.PERMISSION_GRANTED);
     }
 
-    private void start() {
+    private void start() { start(null); }
+
+    private void start(BluetoothDevice reconnect) {
         notice = null;
         if (adapter == null) {
             notice = "Android could not find a Bluetooth adapter.";
@@ -68,7 +70,7 @@ public final class MainActivity extends Activity {
             stop();
             session = new Session(this, adapter, this::render);
             render();
-            session.start();
+            session.start(reconnect);
         }
     }
 
@@ -142,6 +144,16 @@ public final class MainActivity extends Activity {
         return label == null || label.trim().isEmpty() ? device.getAddress() : label;
     }
 
+    private BluetoothDevice lastHost() {
+        if (adapter == null || !allowed() || !adapter.isEnabled()) return null;
+        String address = Preferences.store(this).getString("lastHost", null);
+        if (address == null) return null;
+        for (BluetoothDevice device : adapter.getBondedDevices())
+            if (address.equals(device.getAddress())) return device;
+        Preferences.store(this).edit().remove("lastHost").apply();
+        return null;
+    }
+
     private void devices(LinearLayout page) {
         if (session.pending != null) {
             ui.add(page, ui.label("Connecting to " + name(session.pending) + "…", 22, TEXT, true), 0, 24);
@@ -180,6 +192,7 @@ public final class MainActivity extends Activity {
             timer.removeCallbacks(expired);
             notice = null;
             session.input.release();
+            Preferences.store(this).edit().putString("lastHost", session.host.getAddress()).apply();
             showController(session.input, name(session.host));
             return;
         }
@@ -215,7 +228,16 @@ public final class MainActivity extends Activity {
         if (ready) {
             devices(page);
         } else if (home) {
-            ui.add(page, ui.action(notice == null ? "Connect a computer" : "Try again", true, this::start), 0, 36);
+            BluetoothDevice last = lastHost();
+            if (last == null) {
+                ui.add(page, ui.action(notice == null ? "Connect a computer" : "Try again", true, this::start), 0, 36);
+            } else {
+                Button reconnect = ui.action("Reconnect to " + name(last), true, () -> start(last));
+                reconnect.setSingleLine();
+                reconnect.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                ui.add(page, reconnect, 0, 36);
+                ui.add(page, ui.action("Other computers", false, this::start), 0, 10);
+            }
             Button help = ui.action("How to pair", false, () -> new android.app.AlertDialog.Builder(this)
                 .setTitle("Pair your computer")
                 .setMessage("1. Tap Connect a computer and allow Nearby devices if prompted.\n\n"

@@ -15,6 +15,7 @@ final class Keyboard extends ScrollView {
     private final LiveEditor editor;
     private AlertDialog extra;
     private int mods;
+    private Trackpad mini;
 
     Keyboard(Ui ui, Input input, Runnable compose) {
         super(ui.context);
@@ -25,8 +26,16 @@ final class Keyboard extends ScrollView {
         content.setGravity(Gravity.BOTTOM);
         addView(content);
         editor = new LiveEditor(ui, this);
-        ui.add(content, editor, 1, 0);
+        FrameLayout area = new FrameLayout(ui.context);
+        area.addView(editor);
+        ui.add(content, area, 1, 0);
         boolean compact = getResources().getConfiguration().screenHeightDp < 480;
+        if (!compact && getResources().getConfiguration().screenWidthDp < 936) {
+            mini = new Trackpad(ui, input, true);
+            mini.setVisibility(GONE);
+            mini.beforeTouch = this::preparePointer;
+            area.addView(mini);
+        }
         LinearLayout first = row();
         key(first, "Esc", 41);
         key(first, "Tab", 43);
@@ -49,6 +58,19 @@ final class Keyboard extends ScrollView {
         });
     }
 
+    boolean preparePointer() {
+        if (!editor.finishDraft()) return false;
+        clearModifiers();
+        return true;
+    }
+
+    void updatePad() {
+        if (mini == null) return;
+        boolean show = ui.options.mini && editor.isLive();
+        if (!show) mini.cancelMotion();
+        mini.setVisibility(show ? VISIBLE : GONE);
+    }
+
     void open() { editor.post(editor::open); }
 
     private LinearLayout row() {
@@ -62,7 +84,7 @@ final class Keyboard extends ScrollView {
     }
 
     private Button button(LinearLayout row, String label, Runnable action) {
-        Button b = ui.action(label, false, action);
+        Button b = ui.action(label, false, () -> { ui.tick(this); action.run(); });
         ui.pad(b, 6, 8);
         b.setMinWidth(ui.dp(48));
         b.setMinimumWidth(ui.dp(48));
@@ -141,6 +163,7 @@ final class Keyboard extends ScrollView {
             for (int j = i; j < i + 4; j++) {
                 int code = j < 8 ? codes[j] : 58 + j - 8;
                 Button b = ui.action(j < 8 ? names[j] : "F" + (j - 7), false, () -> {
+                    ui.tick(this);
                     press(code);
                     extra.dismiss();
                 });
@@ -153,6 +176,7 @@ final class Keyboard extends ScrollView {
     }
 
     @Override protected void onDetachedFromWindow() {
+        if (mini != null) mini.setVisibility(GONE);
         if (extra != null) extra.dismiss();
         super.onDetachedFromWindow();
     }

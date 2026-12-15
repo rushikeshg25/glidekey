@@ -5,7 +5,7 @@ Use an Android phone or tablet as a Bluetooth keyboard and trackpad for a comput
 <p>
   <img src="docs/phone.png" width="31%" alt="Connect a computer">
   <img src="docs/trackpad.png" width="31%" alt="Trackpad and pointer speed">
-  <img src="docs/keyboard.png" width="31%" alt="Desktop shortcuts above Gboard">
+  <img src="docs/keyboard.png" width="31%" alt="Mini trackpad and shortcuts above Gboard">
 </p>
 
 **Compatibility target** — Windows, Ubuntu and other Linux desktops, and macOS. Android 9 or newer must expose the HID Device profile. A successful hardware connection depends on both Bluetooth stacks. See [compatibility research](docs/compatibility.md), [verification](docs/testing.md) and [the latency fix](docs/latency.md).
@@ -18,20 +18,40 @@ Use an Android phone or tablet as a Bluetooth keyboard and trackpad for a comput
 4. In the computer’s Bluetooth settings, select the Android device name shown in GlideKey. Confirm the pairing code on both devices. Only accept a pairing you initiated.
 5. If the controller does not open automatically, select the computer from **Paired devices**. Check the name at the top before typing.
 
-Keep GlideKey visible and the screen unlocked. Tap **End** to disconnect. To reconnect, tap **Connect a computer** and select the paired computer. Ending the session preserves the Bluetooth bond. Android controls the visibility window separately.
+Keep GlideKey visible and the screen unlocked. Tap **End** to disconnect. After your first successful connection with v0.2.0, tap **Reconnect to …** on Home. Choose **Other computers** to pair or select another device. Ending the session preserves the Bluetooth bond. Android controls the visibility window separately.
 
 ## Controls
 
 | Action | Gesture or key |
 | --- | --- |
-| Move and click | Slide one finger. Tap once for left click or tap with two fingers for right click. |
-| Scroll | Slide two fingers vertically. |
-| Drag | Tap **Drag**, move one finger, then tap **Drop**. |
+| Move and click | Slide one finger. Tap with one, two or three fingers for left, right or middle click. |
+| Scroll | Slide two fingers vertically. Flick for momentum. Tap to stop without clicking. |
+| Drag | Tap once, touch down again nearby and slide. Lift to release. For longer moves use **Drag** and **Drop**. |
 | Adjust speed | Tap **Speed** in the header to cycle through 1×, 2× and ½×. |
-| Type | Open **Keyboard** to type directly with your Android keyboard. On a tablet, tap the typing area. |
+| Type | Open **Keyboard** to type directly with your Android keyboard. Move or click on the mini trackpad above the shortcut rows without hiding the keyboard. On a wide tablet, tap the typing area and use the trackpad beside it. |
 | Compose | Use **Type text** to review and send up to 500 characters. |
 | Desktop keys | Use the rows above the keyboard. Tap **Fn** for F1–F12, navigation and editing keys. |
 | Shortcuts | Tap one or more modifiers and then the key. For copy, use **Ctrl** then **C**, or **⌘** then **C** on macOS. |
+
+### Trackpad settings
+
+Tap the gear in the controller header. Tap the value beside **Computer** to cycle through Ubuntu, Windows and macOS. Apps and desktop environments can override these shortcuts. Turn off **Gesture shortcuts** to keep standard pointing, taps, dragging and vertical scrolling only.
+
+| Gesture | Ubuntu / GNOME | Windows | macOS |
+| --- | --- | --- | --- |
+| Two fingers left or right for browser history | Alt + ← / → | Alt + ← / → | ⌘ + [ / ] |
+| Pinch apart or together for zoom | Ctrl + = / − | Ctrl + = / − | ⌘ + = / − |
+| Three fingers left or right to switch workspaces | Super + PgUp / PgDn | Win + Ctrl + ← / → | Control + ← / → |
+| Three fingers up for overview | Super | Win + Tab | Control + ↑ |
+| Four-finger tap for desktop | Super + D | Win + D | F11 |
+
+**Pointer acceleration** gives fine control at low speeds and covers more distance on a quick swipe. **Natural scrolling** reverses wheel direction. Tap the value beside **Scroll speed** to choose Slow, Normal or Fast.
+
+Settings also control momentum, double-tap dragging, the mini trackpad and haptic feedback. Haptics follow Android's system preferences. **Keep screen awake** is off by default and only applies while the controller is visible. The mini trackpad appears on single-panel screens at least 480 dp tall when Android shows the keyboard. Short landscape screens prioritize the shortcut row.
+
+GlideKey stores settings and the last connected computer’s Bluetooth address locally. Quick reconnect requires a current pairing and an explicit tap.
+
+### Text and layout
 
 Use a US English keyboard layout on the computer. Text entry supports printable ASCII, tabs and newlines. A newline presses Enter and can submit a form. Live typing accepts up to 24 characters per keyboard update. Use **Type text** for longer pastes. Unsupported characters block the entire update. A disconnect can interrupt a batch that has already started. Avoid typing sensitive text. Your selected Android keyboard handles both live typing and composition. Its language and layout settings determine the keys you see.
 
