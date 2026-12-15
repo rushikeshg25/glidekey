@@ -85,6 +85,7 @@ final class Trackpad extends View {
                 }
                 // Fall through to end tracking.
             case MotionEvent.ACTION_CANCEL:
+                if (moved) input.finishMotion();
                 fingers = 0;
                 getParent().requestDisallowInterceptTouchEvent(false);
                 break;
@@ -95,19 +96,22 @@ final class Trackpad extends View {
 
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c);
-        int step = ui.dp(22);
-        paint.setColor(0xff354454);
-        for (int a = step; a < getWidth() - step / 2; a += step)
-            for (int b = step; b < getHeight() - step / 2; b += step)
-                if (Math.abs(b - getHeight() / 2) > ui.dp(32) || Math.abs(a - getWidth() / 2) > ui.dp(82))
-                    c.drawCircle(a, b, ui.dp(1), paint);
-        paint.setColor(drag ? MINT : MUTED);
-        paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(ui.dp(15));
-        c.drawText(drag ? "Drag locked" : "Slide to move", getWidth()/2f, getHeight()/2f - ui.dp(6), paint);
-        paint.setTextSize(ui.dp(13));
-        c.drawText(drag ? "Tap Drop to release" : "Two fingers to scroll", getWidth()/2f,
-            getHeight()/2f + ui.dp(18), paint);
+        if (fingers == 0) {
+            paint.setColor(drag ? MINT : MUTED);
+            if (getHeight() > ui.dp(150)) {
+                float mid = getWidth()/2f, top = getHeight()/2f - ui.dp(32);
+                paint.setStyle(Paint.Style.STROKE);
+                paint.setStrokeWidth(ui.dp(2));
+                c.drawRoundRect(mid-ui.dp(11), top, mid+ui.dp(11), top+ui.dp(33),
+                    ui.dp(11), ui.dp(11), paint);
+                c.drawLine(mid, top+ui.dp(7), mid, top+ui.dp(14), paint);
+                paint.setStyle(Paint.Style.FILL);
+            }
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTextSize(ui.dp(14));
+            c.drawText(drag ? "Tap Drop to release" : "Two fingers to scroll",
+                getWidth()/2f, getHeight()/2f + ui.dp(getHeight() > ui.dp(150) ? 26 : 5), paint);
+        }
         if (fingers > 0) {
             paint.setColor(0x5589f1cd);
             c.drawCircle(x, y, ui.dp(26), paint);

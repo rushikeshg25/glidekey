@@ -4,7 +4,7 @@ Use an Android phone or tablet as a Bluetooth keyboard and trackpad for a comput
 
 ![Landscape tablet controls in the emulator](docs/tablet.png)
 
-**Compatibility target** — Windows, Ubuntu and other Linux desktops, and macOS. Android 9 or newer must expose the HID Device profile. A successful hardware connection depends on both Bluetooth stacks. See [compatibility research](docs/compatibility.md) and [verification](docs/testing.md).
+**Compatibility target** — Windows, Ubuntu and other Linux desktops, and macOS. Android 9 or newer must expose the HID Device profile. A successful hardware connection depends on both Bluetooth stacks. See [compatibility research](docs/compatibility.md), [verification](docs/testing.md) and [the latency fix](docs/latency.md).
 
 ## Connect
 
@@ -23,13 +23,15 @@ Keep GlideKey visible and the screen unlocked. Tap **End** to disconnect. To rec
 | Move and click | Slide one finger. Tap once for left click or tap with two fingers for right click. |
 | Scroll | Slide two fingers vertically. |
 | Drag | Tap **Drag**, move one finger, then tap **Drop**. |
-| Adjust speed | Tap the speed value to cycle through Normal, Fast and Slow. |
-| Type | Use the on-screen keys or **Type text** to compose and send up to 500 characters. |
-| Shortcuts | Tap one or more modifiers and then the key. For copy, use **Ctrl** then **C**, or **⌘ / Win** then **C** on macOS. |
+| Adjust speed | Tap **Speed** in the header to cycle through 1×, 2× and ½×. |
+| Type | Open **Keyboard** to type directly with your Android keyboard. On a tablet, tap the typing area. |
+| Compose | Use **Type text** to review and send up to 500 characters. |
+| Desktop keys | Use the rows above the keyboard. Tap **Fn** for F1–F12, navigation and editing keys. |
+| Shortcuts | Tap one or more modifiers and then the key. For copy, use **Ctrl** then **C**, or **⌘** then **C** on macOS. |
 
-Use a US English keyboard layout on the computer. Text entry supports printable ASCII, tabs and newlines. A newline presses Enter and can submit a form. Unsupported characters block the entire batch. A disconnect can interrupt a batch that has already started. Avoid typing sensitive text. Android’s selected input method handles the composition field.
+Use a US English keyboard layout on the computer. Text entry supports printable ASCII, tabs and newlines. A newline presses Enter and can submit a form. Live typing accepts up to 24 characters per keyboard update. Use **Type text** for longer pastes. Unsupported characters block the entire update. A disconnect can interrupt a batch that has already started. Avoid typing sensitive text. Your selected Android keyboard handles both live typing and composition. Its language and layout settings determine the keys you see.
 
-Wide windows (at least 936 × 480 dp) show both controls. On the OnePlus Pad Go, use full-screen landscape for the most space. Narrow windows use switchable controls. Scroll the keyboard for more keys. The app does not request internet, location, microphone or accessibility access, save typed text, or run a background service.
+Wide windows (at least 936 × 480 dp) show both controls. On the OnePlus Pad Go, use full-screen landscape for the most space. Narrow windows use switchable controls. Swipe the shortcut rows horizontally if a key is offscreen. On short screens, use Android Back to dismiss the keyboard and see the header. The app does not request internet, location, microphone or accessibility access, save typed text, or run a background service.
 
 ## Troubleshooting
 

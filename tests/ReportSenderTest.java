@@ -35,6 +35,8 @@ public final class ReportSenderTest {
             input.move(5, 1, 0);
             await(blocked);
             for (int i = 1; i < 48; i++) input.move(5, 1, 0);
+            input.finishMotion();
+            input.move(1, 0, 0);
             input.button(1);
             input.move(12, -4, -1);
             input.move(12, -4, -1);
@@ -42,18 +44,19 @@ public final class ReportSenderTest {
             check(input.type(Keys.press(Keys.CTRL, 4)));
             resume.countDown();
             await(finished);
-            check(reports.size() == 8);
+            check(reports.size() == 9);
             int dx = 0, dy = 0;
             for (int i = 0; i < 3; i++) {
                 dx += reports.get(i)[1];
                 dy += reports.get(i)[2];
             }
             check(dx == 240 && dy == 48);
-            check(Arrays.equals(reports.get(3), Hid.bytes(1, 0, 0, 0)));
-            check(Arrays.equals(reports.get(4), Hid.bytes(1, 24, -8, -2)));
-            check(Arrays.equals(reports.get(5), new byte[4]));
-            check(Arrays.equals(reports.get(6), Keys.press(Keys.CTRL, 4)));
-            check(Arrays.equals(reports.get(7), new byte[8]));
+            check(Arrays.equals(reports.get(3), Hid.bytes(0, 1, 0, 0)));
+            check(Arrays.equals(reports.get(4), Hid.bytes(1, 0, 0, 0)));
+            check(Arrays.equals(reports.get(5), Hid.bytes(1, 24, -8, -2)));
+            check(Arrays.equals(reports.get(6), new byte[4]));
+            check(Arrays.equals(reports.get(7), Keys.press(Keys.CTRL, 4)));
+            check(Arrays.equals(reports.get(8), new byte[8]));
         } finally {
             resume.countDown();
             sender.stop(() -> {});

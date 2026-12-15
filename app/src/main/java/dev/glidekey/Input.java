@@ -4,9 +4,11 @@ package dev.glidekey;
 final class Input {
     interface Sink {
         boolean send(int id, byte[] report);
+        default void finishMotion() {}
         default boolean busy() { return false; }
     }
 
+    void finishMotion() { sink.finishMotion(); }
     boolean busy() { return sink.busy(); }
     private final Sink sink;
     private int buttons;

@@ -16,7 +16,7 @@ public final class ControllerTestActivity extends Activity {
         super.onCreate(state);
         root = new FrameLayout(this);
         root.setBackgroundColor(Ui.BG);
-        root.setFitsSystemWindows(true);
+        Ui.fitWindow(root);
         setContentView(root);
         sender = new ReportSender(this::receive, () -> { throw new AssertionError(); });
         render();
@@ -42,6 +42,11 @@ public final class ControllerTestActivity extends Activity {
         } else {
             if (data[2] == 0) return true;
             if (data[0] == Keys.CTRL && data[2] == 43) event = "Ctrl Tab " + (++shortcuts);
+            else if (data[0] == 0 && data[2] == 10 && typed == 0) event = "Live g";
+            else if (data[0] == 0 && data[2] == 42) event = "Backspace";
+            else if (data[0] == 0 && data[2] == 40) event = "Enter";
+            else if (data[0] == Keys.CTRL && data[2] == 6) event = "Copy";
+            else if (data[0] == 0 && data[2] == 69) event = "F12 pressed";
             else {
                 if (!java.util.Arrays.equals(data, Keys.character("GlideKey42".charAt(typed++), false)))
                     throw new AssertionError("Unexpected typed key");
