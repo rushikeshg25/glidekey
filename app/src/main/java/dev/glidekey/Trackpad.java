@@ -13,6 +13,7 @@ final class Trackpad extends View {
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int slop;
     private float x, y, startX, startY;
+    private final float density;
     private boolean multi, moved, drag;
     private int fingers;
     float speed = 1.5f;
@@ -21,6 +22,7 @@ final class Trackpad extends View {
         super(ui.context);
         this.input = input;
         this.ui = ui;
+        density = getResources().getDisplayMetrics().density;
         slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
         setBackground(ui.shape(PANEL, 24));
         setMinimumHeight(ui.dp(140));
@@ -65,10 +67,11 @@ final class Trackpad extends View {
                 break;
             case MotionEvent.ACTION_MOVE:
                 float nx = e.getX(), ny = centerY(e);
+                if (multi && fingers < 2) break;
                 if (!moved && (Math.abs(nx - startX) > slop || Math.abs(ny - startY) > slop))
                     moved = true;
                 if (moved) {
-                    if (!multi) input.move((nx - x) * speed / ui.dp(1), (ny - y) * speed / ui.dp(1), 0);
+                    if (!multi) input.move((nx - x) * speed / density, (ny - y) * speed / density, 0);
                     else if (e.getPointerCount() == 2 && !drag) input.move(0, 0, (y - ny) / ui.dp(14));
                 }
                 x = nx;
@@ -95,13 +98,14 @@ final class Trackpad extends View {
         paint.setColor(0xff354454);
         for (int a = step; a < getWidth() - step / 2; a += step)
             for (int b = step; b < getHeight() - step / 2; b += step)
-                c.drawCircle(a, b, ui.dp(1), paint);
+                if (Math.abs(b - getHeight() / 2) > ui.dp(32) || Math.abs(a - getWidth() / 2) > ui.dp(82))
+                    c.drawCircle(a, b, ui.dp(1), paint);
         paint.setColor(drag ? MINT : MUTED);
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setTextSize(ui.dp(15));
         c.drawText(drag ? "Drag locked" : "Slide to move", getWidth()/2f, getHeight()/2f - ui.dp(6), paint);
         paint.setTextSize(ui.dp(13));
-        c.drawText(drag ? "Tap Drag to release" : "Two fingers to scroll", getWidth()/2f,
+        c.drawText(drag ? "Tap Drop to release" : "Two fingers to scroll", getWidth()/2f,
             getHeight()/2f + ui.dp(18), paint);
         if (fingers > 0) {
             paint.setColor(0x5589f1cd);

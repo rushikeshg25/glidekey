@@ -20,9 +20,13 @@ final class Keyboard extends ScrollView {
         this.input = input;
         keys = ui.box(false);
         addView(keys);
-        setVerticalScrollBarEnabled(false);
+        setVerticalScrollBarEnabled(true);
         LinearLayout first = row();
-        ui.add(first, ui.action("Type text", true, compose), 1.5f, 0);
+        ui.add(first, ui.action("Type text", true, () -> {
+            mods = 0;
+            refresh();
+            compose.run();
+        }), 1.5f, 0);
         key(first, "Esc", 41);
         key(first, "Tab", 43);
         key(first, "⌫", 42).setContentDescription("Backspace");
@@ -45,7 +49,8 @@ final class Keyboard extends ScrollView {
         LinearLayout space = row();
         key(space, "Del", 76);
         key(space, "Space", 44);
-        key(space, "Enter", 40);
+        Button enter = key(space, "Enter", 40);
+        enter.setTextColor(MINT);
         if (!wide) {
             for (String group : new String[]{"12345","67890","qwert","yuiop","asdfg","hjkl;","zxcvb","nm,./"})
                 letters(group);
@@ -55,9 +60,10 @@ final class Keyboard extends ScrollView {
         key(more, "End", 77);
         key(more, "PgUp", 75);
         key(more, "PgDn", 78);
-        for (int i = 0; i < 12; i += 4) {
+        int columns = wide ? 6 : 4;
+        for (int i = 0; i < 12; i += columns) {
             LinearLayout functions = row();
-            for (int k = i; k < i + 4; k++) key(functions, "F" + (k + 1), 58 + k);
+            for (int k = i; k < i + columns; k++) key(functions, "F" + (k + 1), 58 + k);
         }
         ui.add(keys, ui.label("Modifiers apply to the next key. Use ⌘ / Win for Command or Super.",
             14, MUTED, false), 0, 14);
@@ -65,7 +71,7 @@ final class Keyboard extends ScrollView {
 
     private LinearLayout row() {
         LinearLayout row = ui.box(true);
-        ui.add(keys, row, 0, keys.getChildCount() == 0 ? 0 : 8);
+        ui.add(keys, row, 0, keys.getChildCount() == 0 ? 0 : 7);
         return row;
     }
 

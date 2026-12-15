@@ -206,12 +206,12 @@ public final class MainActivity extends Activity {
             timer.removeCallbacks(expired);
             notice = session.error;
         }
-        if (notice != null) ui.add(page, ui.label(notice, 16, WARNING, false), 0, 24);
+        if (notice != null) ui.add(page, ui.label(notice, 16, notice.startsWith("Visible for") ? MINT : WARNING, false), 0, 24);
         if (ready) {
             devices(page);
         } else if (session == null || session.error != null) {
-            ui.add(page, ui.label("Your computer,\nat your fingertips.", 32, TEXT, true), 0, 32);
-            ui.add(page, ui.label("Use this device as a keyboard and trackpad. No desktop app needed.", 17, MUTED, false), 0, 12);
+            ui.add(page, ui.label("Keyboard & trackpad", 32, TEXT, true), 0, 32);
+            ui.add(page, ui.label("Control your computer over Bluetooth. No desktop app needed.", 17, MUTED, false), 0, 12);
             LinearLayout tips = ui.box(false);
             ui.pad(tips, 20, 20);
             tips.setBackground(ui.shape(PANEL, 22));

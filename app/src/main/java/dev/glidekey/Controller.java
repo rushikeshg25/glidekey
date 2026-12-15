@@ -25,7 +25,7 @@ final class Controller {
         this.host = host;
         width = ui.context.getResources().getConfiguration().screenWidthDp;
         shortScreen = ui.context.getResources().getConfiguration().screenHeightDp < 480;
-        split = width >= 900 && !shortScreen;
+        split = width >= 936 && !shortScreen;
         root = ui.box(false);
         ui.pad(root, split ? 24 : 16, shortScreen ? 6 : 16);
     }
@@ -34,10 +34,13 @@ final class Controller {
         root.removeAllViews();
         int gap = shortScreen ? 6 : 14;
         LinearLayout top = ui.box(true);
-        device = ui.label(host, 18, MINT, true);
+        ImageView mark = new ImageView(ui.context);
+        mark.setImageDrawable(ui.context.getApplicationInfo().loadIcon(ui.context.getPackageManager()));
+        top.addView(mark, ui.dp(32), ui.dp(32));
+        device = ui.label(host, 17, MINT, true);
         device.setSingleLine(true);
         device.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        ui.add(top, device, 1, 0);
+        ui.add(top, device, 1, 10);
         if (!split && shortScreen)
             ui.add(top, ui.action(keyboard ? "Trackpad" : "Keyboard", false, () -> tab(!keyboard)), 0, 8);
         ui.add(top, ui.action("End", false, exit), 0, 8);
@@ -71,7 +74,7 @@ final class Controller {
         String event;
         if (id == Hid.KEYBOARD) {
             if (data[2] == 0) return true;
-            event = (data[0] == 0 ? "Key" : "Shortcut") + " sent locally";
+            event = (data[0] == 0 ? "Key" : "Shortcut") + " detected";
         } else if (data[3] != 0) event = data[3] > 0 ? "Scroll up" : "Scroll down";
         else if (data[1] != 0 || data[2] != 0) event = data[0] == 0 ? "Move" : "Drag";
         else if (data[0] != 0) event = data[0] == 1 ? "Left click" : "Right click";
@@ -100,15 +103,22 @@ final class Controller {
         ui.add(panel, pad, 1, 0);
         LinearLayout buttons = ui.box(true);
         Button drag = ui.action("Drag", false, () -> {});
+        Button left = ui.action("Left", false, () -> input.click(1));
+        Button right = ui.action("Right", false, () -> input.click(2));
         drag.setOnClickListener(v -> {
             boolean active = !v.isSelected();
             pad.drag(active);
             v.setSelected(active);
             ui.paint(drag, active);
+            drag.setText(active ? "Drop" : "Drag");
+            left.setEnabled(!active);
+            right.setEnabled(!active);
+            left.setAlpha(active ? 0.45f : 1f);
+            right.setAlpha(active ? 0.45f : 1f);
         });
-        ui.add(buttons, ui.action("Left", false, () -> { if (!drag.isSelected()) input.click(1); }), 1, 0);
+        ui.add(buttons, left, 1, 0);
         ui.add(buttons, drag, 1, 8);
-        ui.add(buttons, ui.action("Right", false, () -> { if (!drag.isSelected()) input.click(2); }), 1, 8);
+        ui.add(buttons, right, 1, 8);
         ui.add(panel, buttons, 0, 8);
         if (!shortScreen) {
             LinearLayout options = ui.box(true);
