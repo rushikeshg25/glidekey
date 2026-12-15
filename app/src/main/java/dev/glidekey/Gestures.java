@@ -33,15 +33,17 @@ final class Gestures {
     }
 
     void down(int fingers, float cx, float cy, float distance, long time) {
+        boolean stopping = coasting();
         velocity = 0;
         if (fingers == 1) {
             start = time;
             lifting = false;
-            moved = false;
+            moved = stopping;
             mode = Mode.WAIT;
-            secondTap = options.tapDrag && !locked && time - tap <= 300
+            secondTap = options.tapDrag && !locked && generation == input.generation && time - tap <= 300
                 && Math.hypot(cx - tapX, cy - tapY) < 32;
             tap = -1000;
+            generation = input.generation;
         } else {
             if (lifting || mode != Mode.WAIT || locked || fingers > 4) mode = Mode.DONE;
             secondTap = false;
@@ -116,6 +118,7 @@ final class Gestures {
         if (mode == Mode.WAIT && !moved && !locked && time - start < 350) {
             if (count == 1) {
                 input.click(1);
+                generation = input.generation;
                 tap = time;
                 tapX = x;
                 tapY = y;
@@ -129,7 +132,6 @@ final class Gestures {
         mode = Mode.DONE;
         input.finishMotion();
         coast = time;
-        generation = input.generation;
         if (time - last > 110) velocity = 0;
         velocity = Math.max(-0.085f, Math.min(0.085f, velocity));
     }

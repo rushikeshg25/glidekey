@@ -108,10 +108,25 @@ public final class GesturesTest {
         while (pad.frame(time += 16)) check(++frames < 30);
         check(frames > 0);
         swipe(2, 0, 42);
-        start(1);
+        reports.clear();
+        pad.down(1, 0, 0, 0, time += 35);
         check(!pad.coasting());
-        pad.cancel();
-        expect();
+        pad.up(time++);
+        expect(); // Tapping to stop momentum must not click the item underneath.
+
+        start(1); pad.up(time++);
+        reports.clear();
+        input.type(Keys.press(0, 4));
+        pad.down(1, 0, 0, 0, time += 80);
+        pad.move(12, 0, 0, time += 10);
+        pad.up(time++);
+        check(reports.size() == 3 && reports.get(2)[0] == 0);
+
+        start(2); pad.move(0, 36, 100, time += 10);
+        pad.lift(time++);
+        input.click(1);
+        pad.up(time++);
+        check(!pad.coasting());
     }
 
     public static void main(String[] args) {

@@ -44,11 +44,14 @@ final class Trackpad extends View {
 
     @Override public boolean performClick() {
         super.performClick();
-        if (!drag) {
-            input.click(1);
-            ui.tick(this);
-        }
+        click(1);
         return true;
+    }
+
+    void click(int mask) {
+        if (drag || (beforeTouch != null && !beforeTouch.getAsBoolean())) return;
+        input.click(mask);
+        ui.tick(this);
     }
 
     @Override public boolean onTouchEvent(MotionEvent e) {

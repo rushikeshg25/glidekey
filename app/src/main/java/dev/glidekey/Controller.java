@@ -142,10 +142,11 @@ final class Controller {
         ui.add(panel, pad, 1, 0);
         LinearLayout buttons = ui.box(true);
         Button drag = ui.action("Drag", false, () -> {});
-        Button left = ui.action("Left", false, () -> { input.click(1); ui.tick(pad); });
-        Button right = ui.action("Right", false, () -> { input.click(2); ui.tick(pad); });
+        Button left = ui.action("Left", false, () -> pad.click(1));
+        Button right = ui.action("Right", false, () -> pad.click(2));
         drag.setOnClickListener(v -> {
             boolean active = !v.isSelected();
+            if (active && split && !keys.preparePointer()) return;
             pad.drag(active);
             ui.tick(v);
             v.setSelected(active);

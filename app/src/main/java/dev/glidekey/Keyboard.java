@@ -176,6 +176,7 @@ final class Keyboard extends ScrollView {
     }
 
     @Override protected void onDetachedFromWindow() {
+        if (mini != null) mini.setVisibility(GONE);
         if (extra != null) extra.dismiss();
         super.onDetachedFromWindow();
     }
