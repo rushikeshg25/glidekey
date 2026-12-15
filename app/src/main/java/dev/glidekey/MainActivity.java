@@ -13,6 +13,7 @@ import android.widget.*;
 import static dev.glidekey.Ui.*;
 
 public final class MainActivity extends Activity {
+    private final Composer composer = new Composer();
     private Ui ui;
     private BluetoothAdapter adapter;
     private FrameLayout root;
@@ -124,10 +125,6 @@ public final class MainActivity extends Activity {
     }
 
     private void devices(LinearLayout page) {
-        if (session.host != null) {
-            ui.add(page, ui.label("Connected to " + name(session.host), 24, TEXT, true), 0, 24);
-            return;
-        }
         if (session.pending != null) {
             ui.add(page, ui.label("Connecting to " + name(session.pending) + "…", 22, TEXT, true), 0, 24);
             return;
@@ -150,8 +147,22 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private void showController(Input input, String name) {
+        root.addView(new Controller(ui, input, composer, name, () -> {
+            stop();
+            notice = null;
+            render();
+        }).view());
+    }
+
     private void render() {
+        composer.dismiss();
         root.removeAllViews();
+        if (session != null && session.host != null) {
+            session.input.release();
+            showController(session.input, name(session.host));
+            return;
+        }
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
         int width = Math.min(ui.dp(568), getResources().getDisplayMetrics().widthPixels);
