@@ -82,6 +82,8 @@ final class Ui {
     }
 
     LinearLayout heading(String status) {
+        boolean stack = context.getResources().getConfiguration().fontScale > 1.3f
+            && context.getResources().getConfiguration().screenWidthDp < 480;
         LinearLayout row = box(true);
         ImageView mark = new ImageView(context);
         mark.setImageDrawable(context.getApplicationInfo().loadIcon(context.getPackageManager()));
@@ -90,6 +92,14 @@ final class Ui {
         TextView pill = label(status, 13, MINT, true);
         pill.setBackground(shape(SOFT, 24));
         pad(pill, 14, 8);
+        if (stack) {
+            LinearLayout header = box(false);
+            add(header, row, 0, 0);
+            LinearLayout statusRow = box(true);
+            add(statusRow, pill, 0, 0);
+            add(header, statusRow, 0, 12);
+            return header;
+        }
         add(row, pill, 0, 6);
         return row;
     }
