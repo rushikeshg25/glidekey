@@ -10,6 +10,7 @@ final class Controller {
     private final Composer composer;
     private final Runnable exit;
     private final String host;
+    private TextView device;
     private final LinearLayout root;
     private final int width;
     private final boolean split, shortScreen;
@@ -18,7 +19,7 @@ final class Controller {
 
     Controller(Ui ui, Input input, Composer composer, String host, Runnable exit) {
         this.ui = ui;
-        this.input = input;
+        this.input = input == null ? new Input(this::preview) : input;
         this.composer = composer;
         this.exit = exit;
         this.host = host;
@@ -33,7 +34,7 @@ final class Controller {
         root.removeAllViews();
         int gap = shortScreen ? 6 : 14;
         LinearLayout top = ui.box(true);
-        TextView device = ui.label(host, 18, MINT, true);
+        device = ui.label(host, 18, MINT, true);
         device.setSingleLine(true);
         device.setEllipsize(android.text.TextUtils.TruncateAt.END);
         ui.add(top, device, 1, 0);
@@ -64,6 +65,19 @@ final class Controller {
             ui.add(root, keyboard ? keyboard(width >= 568) : pad(), 1, gap);
         }
         return root;
+    }
+
+    private boolean preview(int id, byte[] data) {
+        String event;
+        if (id == Hid.KEYBOARD) {
+            if (data[2] == 0) return true;
+            event = (data[0] == 0 ? "Key" : "Shortcut") + " sent locally";
+        } else if (data[3] != 0) event = data[3] > 0 ? "Scroll up" : "Scroll down";
+        else if (data[1] != 0 || data[2] != 0) event = data[0] == 0 ? "Move" : "Drag";
+        else if (data[0] != 0) event = data[0] == 1 ? "Left click" : "Right click";
+        else return true;
+        device.setText("Practice  ·  " + event);
+        return true;
     }
 
     private void tab(boolean showKeys) {
