@@ -23,8 +23,7 @@ final class Keyboard extends ScrollView {
         setVerticalScrollBarEnabled(true);
         LinearLayout first = row();
         ui.add(first, ui.action("Type text", true, () -> {
-            mods = 0;
-            refresh();
+            clearModifiers();
             compose.run();
         }), 1.5f, 0);
         key(first, "Esc", 41);
@@ -84,8 +83,7 @@ final class Keyboard extends ScrollView {
     private Button key(LinearLayout row, String label, int code) {
         Button button = ui.action(label, false, () -> {
             input.type(Keys.press(mods, code));
-            mods = 0;
-            refresh();
+            clearModifiers();
         });
         ui.pad(button, 2, 8);
         ui.add(row, button, 1, row.getChildCount() == 0 ? 0 : 6);
@@ -102,9 +100,16 @@ final class Keyboard extends ScrollView {
         ui.add(row, button, 1, row.getChildCount() == 0 ? 0 : 6);
     }
 
+    void clearModifiers() {
+        if (mods == 0) return;
+        mods = 0;
+        refresh();
+    }
+
     private void refresh() {
         for (Map.Entry<Button,Integer> entry : modifiers.entrySet()) {
             boolean selected = (mods & entry.getValue()) != 0;
+            if (entry.getKey().isSelected() == selected) continue;
             entry.getKey().setSelected(selected);
             ui.paint(entry.getKey(), selected);
         }

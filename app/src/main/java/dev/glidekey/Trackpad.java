@@ -23,7 +23,7 @@ final class Trackpad extends View {
         this.input = input;
         this.ui = ui;
         density = getResources().getDisplayMetrics().density;
-        slop = ViewConfiguration.get(getContext()).getScaledTouchSlop();
+        slop = Math.min(ui.dp(4), ViewConfiguration.get(getContext()).getScaledTouchSlop());
         setBackground(ui.shape(PANEL, 24));
         setMinimumHeight(ui.dp(140));
         setClickable(true);
@@ -50,6 +50,7 @@ final class Trackpad extends View {
     @Override public boolean onTouchEvent(MotionEvent e) {
         switch (e.getActionMasked()) {
             case MotionEvent.ACTION_DOWN:
+                requestUnbufferedDispatch(e);
                 getParent().requestDisallowInterceptTouchEvent(true);
                 x = startX = e.getX();
                 y = startY = e.getY();
@@ -73,9 +74,9 @@ final class Trackpad extends View {
                 if (moved) {
                     if (!multi) input.move((nx - x) * speed / density, (ny - y) * speed / density, 0);
                     else if (e.getPointerCount() == 2 && !drag) input.move(0, 0, (y - ny) / ui.dp(14));
+                    x = nx;
+                    y = ny;
                 }
-                x = nx;
-                y = ny;
                 break;
             case MotionEvent.ACTION_UP:
                 if (!moved && !drag && e.getEventTime() - e.getDownTime() < 350) {
@@ -88,7 +89,7 @@ final class Trackpad extends View {
                 getParent().requestDisallowInterceptTouchEvent(false);
                 break;
         }
-        invalidate();
+        postInvalidateOnAnimation();
         return true;
     }
 

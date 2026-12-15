@@ -2,13 +2,13 @@
 
 Use an Android phone or tablet as a Bluetooth keyboard and trackpad for a computer. GlideKey uses the standard Bluetooth Human Interface Device (HID) profile. The computer needs no companion app.
 
-![Landscape tablet controls in offline practice mode](docs/tablet.png)
+![Landscape tablet controls in the emulator](docs/tablet.png)
 
 **Compatibility target** — Windows, Ubuntu and other Linux desktops, and macOS. Android 9 or newer must expose the HID Device profile. A successful hardware connection depends on both Bluetooth stacks. See [compatibility research](docs/compatibility.md) and [verification](docs/testing.md).
 
 ## Connect
 
-1. Install the development APK on the Android device. Open **GlideKey**. Try **Practice offline** to explore without Bluetooth.
+1. Install the development APK on the Android device. Open **GlideKey**.
 2. Tap **Connect a computer**, allow Nearby devices if prompted, then enable Bluetooth if requested.
 3. Wait for **HID ready**. Tap **Make visible for 2 minutes** and approve Android’s visibility prompt.
 4. In the computer’s Bluetooth settings, select the Android device name shown in GlideKey. Confirm the pairing code on both devices. Only accept a pairing you initiated.

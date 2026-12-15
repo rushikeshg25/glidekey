@@ -10,16 +10,16 @@ final class Controller {
     private final Composer composer;
     private final Runnable exit;
     private final String host;
-    private TextView device;
     private final LinearLayout root;
     private final int width;
     private final boolean split, shortScreen;
     private boolean keyboard;
+    private Keyboard keys;
     private int speed = 1;
 
     Controller(Ui ui, Input input, Composer composer, String host, Runnable exit) {
         this.ui = ui;
-        this.input = input == null ? new Input(this::preview) : input;
+        this.input = input;
         this.composer = composer;
         this.exit = exit;
         this.host = host;
@@ -37,7 +37,7 @@ final class Controller {
         ImageView mark = new ImageView(ui.context);
         mark.setImageDrawable(ui.context.getApplicationInfo().loadIcon(ui.context.getPackageManager()));
         top.addView(mark, ui.dp(32), ui.dp(32));
-        device = ui.label(host, 17, MINT, true);
+        TextView device = ui.label(host, 17, MINT, true);
         device.setSingleLine(true);
         device.setEllipsize(android.text.TextUtils.TruncateAt.END);
         ui.add(top, device, 1, 10);
@@ -70,19 +70,6 @@ final class Controller {
         return root;
     }
 
-    private boolean preview(int id, byte[] data) {
-        String event;
-        if (id == Hid.KEYBOARD) {
-            if (data[2] == 0) return true;
-            event = (data[0] == 0 ? "Key" : "Shortcut") + " detected";
-        } else if (data[3] != 0) event = data[3] > 0 ? "Scroll up" : "Scroll down";
-        else if (data[1] != 0 || data[2] != 0) event = data[0] == 0 ? "Move" : "Drag";
-        else if (data[0] != 0) event = data[0] == 1 ? "Left click" : "Right click";
-        else return true;
-        device.setText("Practice  ·  " + event);
-        return true;
-    }
-
     private void tab(boolean showKeys) {
         if (showKeys == keyboard) return;
         input.release();
@@ -91,7 +78,10 @@ final class Controller {
     }
 
     private View keyboard(boolean wide) {
-        return new Keyboard(ui, input, wide, () -> composer.show(ui, input));
+        // Reuse the key views when switching back from the trackpad.
+        if (keys == null) keys = new Keyboard(ui, input, wide, () -> composer.show(ui, input));
+        else keys.clearModifiers();
+        return keys;
     }
 
     private LinearLayout pad() {

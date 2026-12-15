@@ -1,5 +1,6 @@
 """Check GlideKey on an English, disposable Android 17 emulator named GlideKeyTest."""
 import argparse
+import build as apk_builder
 from pathlib import Path
 import re
 import subprocess
@@ -48,23 +49,33 @@ def screen(size, dpi):
 
 
 def smoke():
+    apk_builder.build(controller_test=True)
+    adb("install", "-r", str(build / "controller-test.apk"))
     adb("install", "-r", "-g", str(build / "glidekey-debug.apk"))
     screen("750x1624", "320")
     shell("am", "start", "-W", "-n", app + "/.MainActivity")
     find("Connect a computer")
     capture("phone")
-    tap("Practice offline")
+    shell("am", "start", "-W", "-n", "dev.glidekey.test/dev.glidekey.ControllerTestActivity")
     find("Drag")
     capture("trackpad")
+    shell("input", "swipe", "150", "600", "550", "850", "100")
+    find("Pointer moved")
     tap("Drag")
     tap("Drop")
     tap("Right")
-    find("Practice  ·  Right click")
+    find("Right click")
     tap("Keyboard")
     tap("Ctrl")
     tap("Tab")
-    find("Practice  ·  Shortcut detected")
+    find("Ctrl Tab 1")
     capture("keyboard")
+    tap("Shift")
+    tap("Trackpad")
+    tap("Keyboard")
+    tap("Ctrl")
+    tap("Tab")
+    find("Ctrl Tab 2")
     screen("1624x750", "320")
     find("End")
     capture("landscape")
@@ -77,13 +88,14 @@ def smoke():
     find("Text to type")
     shell("input", "text", "GlideKey42")
     tap("SEND")
-    find("Practice  ·  Key detected")
+    find("Typed 10")
     tap("End")
+    shell("am", "start", "-W", "-n", app + "/.MainActivity")
     tap("Connect a computer")
     find("HID ready")
     capture("paired")
     tap("Cancel")
-    find("Practice offline")
+    find("Connect a computer")
     print("PASS: local input, rotation, tablet typing, HID registration and cancellation")
 
 

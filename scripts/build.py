@@ -18,7 +18,7 @@ def run(*args):
     subprocess.run([str(a) for a in args], check=True)
 
 
-def build():
+def build(*, controller_test=False):
     BUILD.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=BUILD) as directory:
         work = Path(directory)
@@ -28,9 +28,15 @@ def build():
             compiled = work / "resources.zip"
             run(TOOLS / "aapt2", "compile", "--dir", ANDROID / "res", "-o", compiled)
             resources.append(compiled)
-        run(TOOLS / "aapt2", "link", "-I", PLATFORM, "--manifest",
-            ANDROID / "AndroidManifest.xml", "-o", apk, *resources)
+        manifest = ANDROID / "AndroidManifest.xml"
         sources = sorted((ANDROID / "java").rglob("*.java"))
+        if controller_test:
+            xml = manifest.read_text().replace('package="dev.glidekey"', 'package="dev.glidekey.test"')
+            xml = xml.replace('android:name=".MainActivity"', 'android:name="dev.glidekey.ControllerTestActivity"')
+            manifest = work / "AndroidManifest.xml"
+            manifest.write_text(xml)
+            sources.append(ROOT / "tests/ControllerTestActivity.java")
+        run(TOOLS / "aapt2", "link", "-I", PLATFORM, "--manifest", manifest, "-o", apk, *resources)
         if sources:
             classes = work / "classes"
             classes.mkdir()
@@ -47,7 +53,7 @@ def build():
                 "-storepass", "android", "-keypass", "android", "-alias", "development",
                 "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000",
                 "-dname", "CN=Local GlideKey Development")
-        result = work / "glidekey-debug.apk"
+        result = work / ("controller-test.apk" if controller_test else "glidekey-debug.apk")
         run(TOOLS / "apksigner", "sign", "--ks", key, "--ks-pass", "pass:android",
             "--out", result, aligned)
         run(TOOLS / "apksigner", "verify", result)

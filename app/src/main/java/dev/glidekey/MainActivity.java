@@ -14,7 +14,6 @@ import static dev.glidekey.Ui.*;
 
 public final class MainActivity extends Activity {
     private final Composer composer = new Composer();
-    private boolean practice;
     private Ui ui;
     private BluetoothAdapter adapter;
     private FrameLayout root;
@@ -113,7 +112,6 @@ public final class MainActivity extends Activity {
         composer.dismiss();
         if (session != null) session.close();
         session = null;
-        practice = false;
     }
 
     @Override protected void onPause() {
@@ -182,10 +180,6 @@ public final class MainActivity extends Activity {
     private void render() {
         composer.dismiss();
         root.removeAllViews();
-        if (practice) {
-            showController(null, "Practice");
-            return;
-        }
         if (session != null && session.host != null) {
             timer.removeCallbacks(expired);
             notice = null;
@@ -221,11 +215,6 @@ public final class MainActivity extends Activity {
             ui.add(tips, ui.label("Open Bluetooth settings on Windows, Linux or macOS. Keep GlideKey open.", 15, MUTED, false), 0, 8);
             ui.add(page, tips, 0, 24);
             ui.add(page, ui.action(notice == null ? "Connect a computer" : "Try again", true, this::start), 0, 24);
-            ui.add(page, ui.action("Practice offline", false, () -> {
-                stop();
-                practice = true;
-                render();
-            }), 0, 10);
             if (!allowed() && notice != null) ui.add(page, ui.action("App settings", false,
                 () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                     android.net.Uri.parse("package:" + getPackageName())))), 0, 10);

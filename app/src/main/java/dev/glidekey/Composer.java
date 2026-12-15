@@ -56,12 +56,17 @@ final class Composer {
             handler.post(new Runnable() {
                 int index;
                 @Override public void run() {
+                    // Keep at most one composed key in flight on a slow link.
+                    if (input.busy()) {
+                        handler.postDelayed(this, 4);
+                        return;
+                    }
                     if (!input.type(Keys.character(value.charAt(index), input.capsLock))) {
                         dismiss();
                         return;
                     }
                     if (++index == value.length()) dismiss();
-                    else handler.postDelayed(this, 24);
+                    else handler.postDelayed(this, 12);
                 }
             });
         });

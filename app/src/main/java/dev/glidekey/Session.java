@@ -7,13 +7,14 @@ import android.os.Looper;
 
 import static android.bluetooth.BluetoothProfile.*;
 
-/** All callbacks, including input dispatch, run on the main thread. */
+/** Profile callbacks stay on the main thread. Each connected host owns its sender. */
 final class Session extends BluetoothHidDevice.Callback implements BluetoothProfile.ServiceListener {
     private final Context context;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Runnable changed;
     final BluetoothAdapter adapter;
-    final Input input = new Input(this::send);
+    Input input;
+    private ReportSender sender;
     private BluetoothHidDevice hid;
     private boolean closed, requested;
     boolean ready;
@@ -92,12 +93,20 @@ final class Session extends BluetoothHidDevice.Callback implements BluetoothProf
             error = null;
             host = device;
             leds = 0;
-            input.reset();
+            BluetoothHidDevice profile = hid;
+            sender = new ReportSender((id, report) -> profile.sendReport(device, id, report),
+                () -> main.post(() -> {
+                    if (host == device && sender != null && sender.failed())
+                        fail("Input interrupted. Reconnect before continuing.");
+                }));
+            input = new Input(sender);
             changed.run();
         } else if (state == STATE_DISCONNECTED && (device.equals(host) || device.equals(pending))) {
             main.removeCallbacksAndMessages(null);
+            if (sender != null) sender.stop(() -> {});
+            sender = null;
+            input = null;
             host = pending = null;
-            input.reset();
             error = "Computer disconnected. Select a paired device to reconnect.";
             changed.run();
         }
@@ -149,13 +158,6 @@ final class Session extends BluetoothHidDevice.Callback implements BluetoothProf
         onConnectionStateChanged(device, STATE_DISCONNECTED);
     }
 
-    private boolean send(int id, byte[] bytes) {
-        if (host == null || closed) return false;
-        if (hid.sendReport(host, id, bytes)) return true;
-        main.post(() -> fail("Input interrupted. Reconnect before continuing."));
-        return false;
-    }
-
     private void fail(String message) {
         if (closed) return;
         error = message;
@@ -165,17 +167,39 @@ final class Session extends BluetoothHidDevice.Callback implements BluetoothProf
 
     void close() {
         if (closed) return;
-        if (host != null) input.release();
         main.removeCallbacksAndMessages(null);
         closed = true;
         ready = false;
-        if (hid != null) {
-            if (host != null) hid.disconnect(host);
-            if (pending != null) hid.disconnect(pending);
-            if (requested) hid.unregisterApp();
-            adapter.closeProfileProxy(HID_DEVICE, hid);
+        BluetoothDevice device = host;
+        if (sender != null) {
+            // Drop any backlog, then release after the last in-flight report.
+            byte[] released = new byte[input.boot ? 3 : 4];
+            sender.stop(() -> {
+                try {
+                    hid.sendReport(device, Hid.MOUSE, released);
+                    hid.sendReport(device, Hid.KEYBOARD, new byte[8]);
+                } catch (SecurityException revoked) {
+                    // No further reports are permitted.
+                } finally {
+                    main.post(() -> disconnect(device));
+                }
+            });
+            sender = null;
+            input = null;
+        } else if (hid != null) {
+            disconnect(pending);
         }
         host = pending = null;
-        input.reset();
+    }
+
+    private void disconnect(BluetoothDevice device) {
+        try {
+            if (device != null) hid.disconnect(device);
+            if (requested) hid.unregisterApp();
+        } catch (SecurityException revoked) {
+            // Android can revoke Bluetooth access while the app is paused.
+        } finally {
+            adapter.closeProfileProxy(HID_DEVICE, hid);
+        }
     }
 }

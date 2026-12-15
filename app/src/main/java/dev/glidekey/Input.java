@@ -2,7 +2,12 @@ package dev.glidekey;
 
 /** Sends complete input transitions. Stop on failure so a new host never inherits a gesture. */
 final class Input {
-    interface Sink { boolean send(int id, byte[] report); }
+    interface Sink {
+        boolean send(int id, byte[] report);
+        default boolean busy() { return false; }
+    }
+
+    boolean busy() { return sink.busy(); }
     private final Sink sink;
     private int buttons;
     private float x, y, wheel;
