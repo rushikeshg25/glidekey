@@ -5,7 +5,7 @@
 - JDK 21 compiled the Android app with SDK 37.0 and Build Tools 36.0.0. The local APK passed Android signature verification.
 - `scripts/test.sh` checks HID descriptor lengths, all 95 printable ASCII characters, representative key mappings, key releases, mouse reports, motion splitting, fractional scrolling, failed sends and reset behavior.
 - The Android 17 emulator displayed the real Nearby devices prompt. After approval, the system registered the HID application and granted a 120-second visibility request. These checks used the Android Bluetooth service.
-- The emulator test uses a separate controller test APK with a simulated host for swipes, right-click, drag and drop, Ctrl+Tab, live Gboard input, Ctrl+C, Backspace, Enter, F12 and text composition. It checks a 375 dp wide phone, landscape controls and a 2408 × 1720 tablet viewport at 320 dpi. The screenshot shows that simulated connection. The normal APK handles the HID registration and cancellation checks.
+- The emulator test uses a separate controller test APK with a simulated host for swipes, right-click, drag and drop, Ctrl+Tab, live Gboard input, Ctrl+C, Backspace, Enter, F12 and text composition. It checks a 375 dp wide phone, landscape controls and a 2408 × 1720 tablet viewport at 320 dpi. The tablet check opens the keyboard with one tap. A separate input connection test checks unfinished words, Tab ordering, canceled drafts, stale callbacks, uppercase shortcuts and rejected characters. The screenshots show the emulator, with a simulated Ubuntu host for the controls. The normal APK handles the HID registration and cancellation checks.
 
 ## Input latency checks
 

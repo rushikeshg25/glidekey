@@ -39,8 +39,11 @@ final class Keyboard extends ScrollView {
         key(second, "↑", 82).setContentDescription("Up arrow");
         key(second, "↓", 81).setContentDescription("Down arrow");
         key(second, "→", 79).setContentDescription("Right arrow");
-        button(second, "Fn", this::showExtra);
+        button(second, "Fn", () -> {
+            if (editor.finishDraft()) showExtra();
+        });
         button(second, "Type text", () -> {
+            if (!editor.finishDraft()) return;
             clearModifiers();
             compose.run();
         });
@@ -76,6 +79,7 @@ final class Keyboard extends ScrollView {
 
     private Button modifier(LinearLayout row, String label, int bit) {
         Button b = button(row, label, () -> {
+            if (!editor.finishDraft()) return;
             mods ^= bit;
             refresh();
         });
@@ -84,18 +88,25 @@ final class Keyboard extends ScrollView {
     }
 
     void press(int code) {
+        if (!editor.finishDraft()) return;
         input.type(Keys.press(mods, code));
         clearModifiers();
     }
 
     boolean type(CharSequence text) {
+        int firstMods = mods;
+        clearModifiers();
         if (text.length() > 24) return false;
         for (int i = 0; i < text.length(); i++)
             if (Keys.character(text.charAt(i), false) == null) return false;
         for (int i = 0; i < text.length(); i++) {
             byte[] report = Keys.character(text.charAt(i), input.capsLock);
-            report[0] |= mods;
-            clearModifiers();
+            if (i == 0) {
+                // Caps Lock and automatic capitalization must not turn Ctrl+C into Ctrl+Shift+C.
+                if ((firstMods & (Keys.CTRL | Keys.META | Keys.ALT)) != 0
+                        && report[2] >= 4 && report[2] <= 29) report[0] = 0;
+                report[0] |= firstMods;
+            }
             if (!input.type(report)) return false;
         }
         return true;

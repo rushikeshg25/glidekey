@@ -26,6 +26,10 @@ final class LiveEditor extends TextView {
         setBackground(ui.shape(PANEL, 16));
         setSaveEnabled(false);
         setImportantForAutofill(IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS);
+        // A touch-mode view consumes the first tap to acquire focus on tablets.
+        setOnFocusChangeListener((v, focused) -> {
+            if (focused) post(this::showKeyboard);
+        });
         setOnClickListener(v -> open());
         setOnApplyWindowInsetsListener((v, insets) -> {
             boolean shown = android.os.Build.VERSION.SDK_INT >= 30
@@ -40,8 +44,23 @@ final class LiveEditor extends TextView {
 
     void open() {
         if (!isAttachedToWindow()) return;
-        requestFocus();
-        getContext().getSystemService(InputMethodManager.class).showSoftInput(this, 0);
+        if (hasFocus()) showKeyboard();
+        else requestFocus();
+    }
+
+    private void showKeyboard() {
+        if (isAttachedToWindow() && hasFocus())
+            getContext().getSystemService(InputMethodManager.class).showSoftInput(this, 0);
+    }
+
+    // Send a pending word before changing the desktop cursor or applying a shortcut.
+    boolean finishDraft() {
+        if (connection == null || connection.getEditable().length() == 0) return true;
+        if (!connection.active()) return false;
+        boolean sent = connection.send(connection.getEditable().toString());
+        connection = null;
+        getContext().getSystemService(InputMethodManager.class).restartInput(this);
+        return sent;
     }
 
     private void hint() {
@@ -58,6 +77,7 @@ final class LiveEditor extends TextView {
             | EditorInfo.IME_FLAG_NO_FULLSCREEN | EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
         info.initialSelStart = info.initialSelEnd = 0;
         connection = new Connection();
+        hint();
         return connection;
     }
 
@@ -81,7 +101,7 @@ final class LiveEditor extends TextView {
             default:
                 int c = event.getUnicodeChar();
                 if (c >= 32 && c <= 126) {
-                    keyboard.type(String.valueOf((char)c));
+                    if (finishDraft()) keyboard.type(String.valueOf((char)c));
                     return true;
                 }
                 return super.onKeyDown(code, event);
@@ -95,20 +115,35 @@ final class LiveEditor extends TextView {
             return this == connection && isAttachedToWindow() && hasFocus() && hasWindowFocus();
         }
 
+        @Override public void closeConnection() {
+            // BaseInputConnection finishes composition on close. Never send a canceled draft.
+            if (this == connection) {
+                connection = null;
+                hint();
+            }
+            super.closeConnection();
+        }
+
         @Override public boolean commitText(CharSequence text, int cursor) {
             if (!active()) return false;
+            send(text.toString());
+            return true;
+        }
+
+        private boolean send(String text) {
             getEditable().clear();
             hint();
-            if (!keyboard.type(text)) Toast.makeText(getContext(),
+            if (keyboard.type(text)) return true;
+            Toast.makeText(getContext(),
                 "Use US keyboard characters. For longer text, tap Type text.", Toast.LENGTH_SHORT).show();
-            return true;
+            return false;
         }
 
         @Override public boolean setComposingText(CharSequence text, int cursor) {
             if (!active()) return false;
             super.setComposingText(text, cursor);
             if (text.length() == 0) hint();
-            else setText(text.toString());
+            else setText("Composing…");
             return true;
         }
 
@@ -120,7 +155,8 @@ final class LiveEditor extends TextView {
 
         @Override public boolean deleteSurroundingText(int before, int after) {
             if (!active()) return false;
-            if (before < 0 || after < 0 || before > 24 || after > 24) return false;
+            if (before < 0 || after < 0 || before > 24 || after > 24 - before) return false;
+            if (getEditable().length() > 0) return false;
             for (int i = 0; i < before; i++) keyboard.press(42);
             for (int i = 0; i < after; i++) keyboard.press(76);
             return true;

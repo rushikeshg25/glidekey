@@ -119,6 +119,9 @@ def smoke():
     capture("paired")
     tap("Cancel")
     find("Connect a computer")
+    shell("am", "start", "-W", "-S", "-n", "dev.glidekey.test/dev.glidekey.ControllerTestActivity",
+          "--ez", "imeTest", "true")
+    find("Composition passed")
     print("PASS: local input, rotation, tablet typing, HID registration and cancellation")
 
 
