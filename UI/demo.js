@@ -1,0 +1,117 @@
+"use strict";
+
+const $ = selector => document.querySelector(selector);
+const desktop = $(".screen");
+const cursor = $("#cursor");
+const pad = $("#pad");
+const contact = $(".contact");
+const popup = $(".popup");
+let x, y, gesture, target;
+let wallpaper = 0;
+
+function move(nextX, nextY) {
+  x = Math.max(0, Math.min(98, nextX));
+  y = Math.max(0, Math.min(96, nextY));
+  cursor.style.left = x + "%";
+  cursor.style.top = y + "%";
+
+  // Use the virtual pointer's tip, independent of the physical mouse location.
+  const tip = cursor.getBoundingClientRect();
+  target?.classList.remove("target");
+  target = document.elementsFromPoint(tip.left + 1, tip.top + 1)
+    .find(element => desktop.contains(element) && element.matches("button"));
+  target?.classList.add("target");
+}
+
+function show(app) {
+  popup.hidden = !app;
+  for (const panel of popup.querySelectorAll(":scope > div")) {
+    panel.hidden = panel.id !== app;
+  }
+  move(x, y);
+}
+
+function reset() {
+  wallpaper = 0;
+  desktop.dataset.wallpaper = "0";
+  move(48, 43);
+  show(null);
+}
+
+function updateClock() {
+  const now = new Date();
+  const time = now.toLocaleTimeString([], {hour: "2-digit", minute: "2-digit", hour12: false});
+  $(".status time").textContent = time;
+  $("#clock strong").textContent = time;
+  $("#clock span").textContent = now.toLocaleDateString([], {
+    weekday: "long", month: "short", day: "numeric"
+  });
+}
+
+desktop.addEventListener("click", event => {
+  const app = event.target.closest("button")?.dataset.app;
+  if (app === "photos") {
+    wallpaper = (wallpaper + 1) % 3;
+    desktop.dataset.wallpaper = wallpaper;
+    show(null);
+  } else if (app === "reset") {
+    reset();
+  } else {
+    show(app && $("#" + app).hidden ? app : null);
+  }
+});
+
+function clickAtPointer() {
+  move(x, y);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    cursor.animate([{scale: 1}, {scale: .68}, {scale: 1}], {duration: 260});
+  }
+  if (target) target.click();
+  else show(null);
+}
+
+pad.addEventListener("pointerdown", event => {
+  if (event.button !== 0 || gesture) return;
+  pad.setPointerCapture(event.pointerId);
+  gesture = {id: event.pointerId, startX: event.clientX, startY: event.clientY, x, y, moved: false};
+  contact.style.left = event.offsetX + "px";
+  contact.style.top = event.offsetY + "px";
+});
+
+pad.addEventListener("pointermove", event => {
+  if (gesture?.id !== event.pointerId) return;
+  const dx = event.clientX - gesture.startX;
+  const dy = event.clientY - gesture.startY;
+  if (!gesture.moved && Math.hypot(dx, dy) < 4) return;
+  gesture.moved = true;
+  contact.style.left = event.offsetX + "px";
+  contact.style.top = event.offsetY + "px";
+  move(gesture.x + dx * 100 / pad.clientWidth, gesture.y + dy * 100 / pad.clientHeight);
+});
+
+pad.addEventListener("pointerup", event => {
+  if (gesture?.id === event.pointerId && !gesture.moved) clickAtPointer();
+});
+pad.addEventListener("lostpointercapture", event => {
+  if (gesture?.id !== event.pointerId) return;
+  gesture = null;
+  contact.removeAttribute("style");
+});
+
+// Native keyboard and assistive technology activation have no pointer sequence.
+pad.addEventListener("click", event => {
+  if (!event.detail) clickAtPointer();
+});
+pad.addEventListener("keydown", event => {
+  const delta = {ArrowUp: [0,-1], ArrowDown: [0,1], ArrowLeft: [-1,0], ArrowRight: [1,0]}[event.key];
+  if (!delta) return;
+  event.preventDefault();
+  const step = event.shiftKey ? 1 : 4;
+  move(x + delta[0] * step, y + delta[1] * step);
+});
+$("#left").addEventListener("click", clickAtPointer);
+$("#right").addEventListener("click", () => show($("#menu").hidden ? "menu" : null));
+
+updateClock();
+setInterval(updateClock, 10000);
+reset();
