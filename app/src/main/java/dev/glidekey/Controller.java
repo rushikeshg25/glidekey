@@ -176,13 +176,17 @@ final class Controller {
         Button drag = ui.action("Drag", false, () -> {});
         Button left = ui.action("Left", false, () -> pad.click(1));
         Button right = ui.action("Right", false, () -> pad.click(2));
+        for (Button button : new Button[]{left, drag, right}) {
+            ui.keycap(button, false);
+            button.setMinHeight(ui.dp(shortScreen ? 48 : 56));
+        }
         drag.setOnClickListener(v -> {
             boolean active = !v.isSelected();
             if (active && split && !keys.preparePointer()) return;
             pad.drag(active);
             ui.tick(v);
             v.setSelected(active);
-            ui.paint(drag, active);
+            ui.keycap(drag, active);
             drag.setText(active ? "Drop" : "Drag");
             left.setEnabled(!active);
             right.setEnabled(!active);

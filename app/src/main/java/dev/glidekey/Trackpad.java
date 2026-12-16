@@ -16,7 +16,9 @@ final class Trackpad extends View {
     private final float density;
     java.util.function.BooleanSupplier beforeTouch;
     private boolean drag, touching;
-    private float x, y;
+    private final float[] contacts = new float[8];
+    private int visibleContacts;
+    private final android.graphics.drawable.GradientDrawable surface;
     private final Runnable coast = new Runnable() {
         @Override public void run() {
             if (gestures.frame(SystemClock.uptimeMillis())) postOnAnimation(this);
@@ -30,7 +32,9 @@ final class Trackpad extends View {
         this.mini = mini;
         density = getResources().getDisplayMetrics().density;
         gestures = new Gestures(input, ui.options, () -> ui.tick(this));
-        setBackground(ui.shape(PANEL, mini ? 16 : 24));
+        surface = ui.shape(PANEL, 16);
+        surface.setStroke(ui.dp(1), 0xff36383c);
+        setBackground(surface);
         setClickable(true);
         setFocusable(!mini);
         setContentDescription((mini ? "Mini trackpad" : "Trackpad") + ". Tap to click, slide to move, two fingers to scroll.");
@@ -38,6 +42,7 @@ final class Trackpad extends View {
 
     void drag(boolean on) {
         drag = on;
+        surface.setStroke(ui.dp(1), on ? ACCENT : 0xff36383c);
         gestures.lock(on);
         invalidate();
     }
@@ -60,8 +65,14 @@ final class Trackpad extends View {
         } else if (!touching) return true;
         int count = e.getPointerCount();
         long time = e.getEventTime();
-        x = y = 0;
+        float x = 0, y = 0;
+        visibleContacts = 0;
+        int lifted = e.getActionMasked() == MotionEvent.ACTION_POINTER_UP ? e.getActionIndex() : -1;
         for (int i = 0; i < count; i++) {
+            if (i != lifted && visibleContacts < contacts.length) {
+                contacts[visibleContacts++] = e.getX(i);
+                contacts[visibleContacts++] = e.getY(i);
+            }
             x += e.getX(i);
             y += e.getY(i);
         }
@@ -112,27 +123,63 @@ final class Trackpad extends View {
 
     @Override protected void onDraw(Canvas c) {
         super.onDraw(c);
+        paint.setStyle(Paint.Style.FILL);
         if (touching) {
-            paint.setColor(0x5589f1cd);
-            c.drawCircle(x, y, ui.dp(26), paint);
-            paint.setColor(ACCENT);
-            c.drawCircle(x, y, ui.dp(6), paint);
+            for (int i = 0; i < visibleContacts; i += 2) {
+                paint.setColor(0x33ffad62);
+                c.drawCircle(contacts[i], contacts[i+1], ui.dp(27), paint);
+                paint.setColor(ACCENT);
+                c.drawCircle(contacts[i], contacts[i+1], ui.dp(5), paint);
+            }
             return;
         }
-        paint.setColor(drag ? ACCENT : MUTED);
-        boolean icon = getHeight() > ui.dp(mini ? 110 : 150);
-        if (icon) {
-            float mid = getWidth()/2f, top = getHeight()/2f - ui.dp(32);
+
+        float mid = getWidth() / 2f, center = getHeight() / 2f;
+        boolean tall = getHeight() > ui.dp(108);
+        if (tall) {
+            paint.setColor(drag ? ACCENT : 0xff72767c);
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(ui.dp(2));
-            c.drawRoundRect(mid-ui.dp(11), top, mid+ui.dp(11), top+ui.dp(33),
-                ui.dp(11), ui.dp(11), paint);
-            c.drawLine(mid, top+ui.dp(7), mid, top+ui.dp(14), paint);
-            paint.setStyle(Paint.Style.FILL);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            // Small alignment marks leave the working surface clear.
+            for (int i = 0; i < 4; i++) {
+                c.save();
+                c.translate(i % 2 == 0 ? 0 : getWidth(), i < 2 ? 0 : getHeight());
+                c.scale(i % 2 == 0 ? density : -density, i < 2 ? density : -density);
+                paint.setStrokeWidth(1);
+                c.drawLine(16, 16, 25, 16, paint);
+                c.drawLine(16, 16, 16, 25, paint);
+                c.restore();
+            }
+            c.save();
+            c.translate(mid, center - ui.dp(14));
+            c.scale(density, density);
+            paint.setStrokeWidth(1.8f);
+            paint.setColor(drag ? ACCENT : MUTED);
+            if (mini || drag) {
+                c.drawRoundRect(-11,-16,11,16,11,11,paint);
+                c.drawLine(0,-9,0,-4,paint);
+            } else {
+                c.drawRoundRect(-18,-10,-7,13,6,6,paint);
+                c.drawRoundRect(-2,-14,9,9,6,6,paint);
+                paint.setColor(ACCENT);
+                c.drawLine(17,-9,17,9,paint);
+                c.drawLine(13,-5,17,-9,paint);
+                c.drawLine(21,-5,17,-9,paint);
+                c.drawLine(13,5,17,9,paint);
+                c.drawLine(21,5,17,9,paint);
+            }
+            c.restore();
         }
+        paint.setStyle(Paint.Style.FILL);
         paint.setTextAlign(Paint.Align.CENTER);
-        paint.setTextSize(ui.dp(14));
-        c.drawText(drag ? "Tap Drop to release" : mini ? "Slide to move · Tap to click" : "Two fingers to scroll",
-            getWidth()/2f, getHeight()/2f + ui.dp(icon ? 26 : 5), paint);
+        paint.setColor(drag ? ACCENT : MUTED);
+        String hint = drag ? "Tap Drop to release" : mini ? "Slide to move" : "Two fingers to scroll";
+        paint.setTextSize(14 * getResources().getDisplayMetrics().scaledDensity);
+        float available = getWidth() - ui.dp(28);
+        if (available <= 0) return;
+        float width = paint.measureText(hint);
+        if (width > available) paint.setTextSize(paint.getTextSize() * available / width);
+        if (getHeight() >= paint.getTextSize() + ui.dp(6))
+            c.drawText(hint, mid, center + ui.dp(tall ? 15 : 0) - (paint.ascent() + paint.descent()) / 2, paint);
     }
 }

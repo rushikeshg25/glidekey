@@ -4,6 +4,9 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.view.Gravity;
 import android.view.View;
@@ -110,6 +113,21 @@ final class Ui {
         face.setStroke(dp(1), active ? 0xffffc18a : EDGE);
         b.setBackground(new RippleDrawable(ColorStateList.valueOf(active ? 0x33000000 : 0x33ffffff),
             face, null));
+    }
+
+    void keycap(Button b, boolean active) {
+        b.setTextColor(active ? DARK : TEXT);
+        GradientDrawable face = shape(active ? ACCENT : KEY, 9);
+        face.setStroke(dp(1), active ? 0xffffc592 : 0xff505359);
+        LayerDrawable raised = new LayerDrawable(new Drawable[]{
+            shape(active ? 0xffab5e26 : 0xff111214, 9), face
+        });
+        raised.setLayerInset(1, 0, 0, 0, dp(3));
+        StateListDrawable states = new StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed}, shape(active ? 0xffee964e : 0xff505359, 9));
+        states.addState(new int[]{android.R.attr.state_focused}, shape(active ? ACCENT : 0xff575a60, 9));
+        states.addState(new int[0], raised);
+        b.setBackground(states);
     }
 
     Button quiet(String title, Runnable action) {
