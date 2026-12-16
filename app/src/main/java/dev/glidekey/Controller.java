@@ -1,6 +1,9 @@
 package dev.glidekey;
 
 import android.view.View;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.Drawable;
+import android.view.Gravity;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
 import static dev.glidekey.Ui.*;
@@ -17,7 +20,7 @@ final class Controller {
     private Keyboard keys;
     private android.app.AlertDialog settings;
     private Trackpad trackpad;
-    private static final String[] SPEED_LABELS = {"Speed  ½×", "Speed  1×", "Speed  2×"};
+    private static final String[] SPEED_LABELS = {"½×", "1×", "2×"};
 
     Controller(Ui ui, Input input, Composer composer, String host, Runnable exit) {
         this.ui = ui;
@@ -41,31 +44,34 @@ final class Controller {
 
     View view() {
         root.removeAllViews();
-        int gap = shortScreen ? 6 : 14;
+        int gap = shortScreen ? 6 : 12;
         LinearLayout top = ui.box(true);
-        ImageView mark = new ImageView(ui.context);
-        mark.setImageDrawable(ui.context.getApplicationInfo().loadIcon(ui.context.getPackageManager()));
-        top.addView(mark, ui.dp(32), ui.dp(32));
-        TextView device = ui.label(host, 17, ACCENT, true);
+        View connected = new View(ui.context);
+        connected.setBackground(ui.shape(0xff8bd5a5, 5));
+        top.addView(connected, ui.dp(9), ui.dp(9));
+        TextView device = ui.label(host, 19, TEXT, true);
+        device.setContentDescription("Connected to " + host);
         device.setSingleLine(true);
         device.setEllipsize(android.text.TextUtils.TruncateAt.END);
         ui.add(top, device, 1, 10);
         if (!split && shortScreen)
             ui.add(top, ui.action(keyboard ? "Trackpad" : "Keyboard", false, () -> tab(!keyboard)), 0, 8);
         if (!keyboard) {
-            Button sensitivity = ui.action(SPEED_LABELS[ui.options.speed], false, () -> {});
+            Button sensitivity = ui.quiet(speedLabel(), () -> {});
+            sensitivity.setMinWidth(ui.dp(48));
+            sensitivity.setSingleLine();
             sensitivity.setContentDescription("Pointer speed, " + SPEED_LABELS[ui.options.speed]);
             sensitivity.setOnClickListener(v -> {
                 int speed = (ui.options.speed + 1) % SPEED_LABELS.length;
                 ui.options.speed = speed;
                 Preferences.store(ui.context).edit().putInt("speed", speed).apply();
-                sensitivity.setText(SPEED_LABELS[speed]);
+                sensitivity.setText(speedLabel());
                 sensitivity.setContentDescription("Pointer speed, " + SPEED_LABELS[speed]);
             });
             ui.pad(sensitivity, 8, 8);
             ui.add(top, sensitivity, 0, 6);
         }
-        Button prefs = ui.action("⚙︎", false, () -> {
+        Button prefs = ui.quiet("⚙︎", () -> {
             if (trackpad != null) trackpad.cancelMotion();
             if (keys != null && !keys.preparePointer()) return;
             settings = new Preferences(ui).show(() -> {
@@ -78,7 +84,11 @@ final class Controller {
         prefs.setMinWidth(ui.dp(48));
         ui.pad(prefs, 4, 0);
         ui.add(top, prefs, 0, 6);
-        ui.add(top, ui.action("End", false, exit), 0, 8);
+        Button end = ui.quiet("End", exit);
+        end.setMinWidth(ui.dp(48));
+        ui.pad(end, 8, 8);
+        end.setTextColor(WARNING);
+        ui.add(top, end, 0, 4);
         ui.add(root, top, 0, 0);
         if (shortScreen) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -93,8 +103,8 @@ final class Controller {
         if (split) {
             LinearLayout panels = ui.box(true);
             LinearLayout left = ui.box(false), right = ui.box(false);
-            ui.add(left, ui.label("Keyboard", 24, TEXT, true), 0, 0);
-            ui.add(right, ui.label("Trackpad", 24, TEXT, true), 0, 0);
+            ui.add(left, ui.label("Keyboard", 20, TEXT, true), 0, 0);
+            ui.add(right, ui.label("Trackpad", 20, TEXT, true), 0, 0);
             ui.add(left, keyboard(), 1, gap);
             ui.add(right, pad(), 1, gap);
             panels.addView(left, new LinearLayout.LayoutParams(0, -1, 0.62f));
@@ -105,13 +115,35 @@ final class Controller {
         } else {
             if (!shortScreen) {
                 LinearLayout tabs = ui.box(true);
-                ui.add(tabs, ui.action("Trackpad", !keyboard, () -> tab(false)), 1, 0);
-                ui.add(tabs, ui.action("Keyboard", keyboard, () -> tab(true)), 1, 8);
-                ui.add(root, tabs, 0, gap);
+                ui.add(tabs, mode("Trackpad", false), 1, 0);
+                ui.add(tabs, mode("Keyboard", true), 1, 0);
+                ui.add(root, tabs, 0, 0);
             }
             ui.add(root, keyboard ? keyboard() : pad(), 1, gap);
         }
         return root;
+    }
+
+    private String speedLabel() {
+        android.content.res.Configuration config = ui.context.getResources().getConfiguration();
+        String prefix = config.screenWidthDp < 355 || config.fontScale > 1.25f ? "" : "Speed  ";
+        return prefix + SPEED_LABELS[ui.options.speed];
+    }
+
+    private Button mode(String label, boolean showKeys) {
+        boolean selected = showKeys == keyboard;
+        Button button = ui.quiet(label, () -> tab(showKeys));
+        button.setSelected(selected);
+        button.setTextSize(17);
+        button.setTextColor(selected ? TEXT : MUTED);
+        ui.pad(button, 2, 8);
+        LayerDrawable layers = new LayerDrawable(new Drawable[]{
+            button.getBackground(), ui.shape(selected ? ACCENT : EDGE, 1)
+        });
+        layers.setLayerGravity(1, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL);
+        layers.setLayerHeight(1, selected ? ui.dp(3) : ui.dp(1));
+        button.setBackground(layers);
+        return button;
     }
 
     private void tab(boolean showKeys) {
