@@ -150,6 +150,23 @@ function mirror() {
   notes.scrollTop = notes.scrollHeight;
 }
 
+// Mobile keyboards can shrink the visible area without resizing the page.
+function keepNoteVisible() {
+  if (document.activeElement !== draft || notes.hidden || popup.hidden) return;
+  const viewport = window.visualViewport;
+  if (viewport && viewport.scale !== 1) return;
+  const top = viewport?.offsetTop ?? 0;
+  const height = viewport?.height ?? innerHeight;
+  const noteTop = popup.getBoundingClientRect().top - top;
+  const fieldBottom = draft.getBoundingClientRect().bottom - top;
+  if (noteTop < 0 || fieldBottom > height) {
+    // When space is especially tight, keep the field within reach.
+    window.scrollBy(0, Math.max(noteTop - 8, fieldBottom - height + 8));
+  }
+}
+
+draft.addEventListener("focus", keepNoteVisible);
+window.visualViewport?.addEventListener("resize", keepNoteVisible);
 $("#keyboard").addEventListener("click", () => typing(true));
 $("#mouse").addEventListener("click", () => typing(false));
 draft.addEventListener("input", mirror);

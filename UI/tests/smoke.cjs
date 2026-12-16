@@ -3,11 +3,11 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
-async function check(browser, width) {
+async function check(browser, width, height) {
   const page = await browser.newPage({
-    viewport: { width, height: 820 },
+    viewport: { width, height },
     hasTouch: true,
-    isMobile: width < 600,
+    isMobile: width < 600 || height < 500,
     reducedMotion: width === 320 ? "reduce" : "no-preference",
   });
   page.setDefaultTimeout(3000);
@@ -19,6 +19,13 @@ async function check(browser, width) {
   await page.goto(pathToFileURL(path.resolve(__dirname, "../index.html")).href);
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (width === 390) {
+    const buttons = await page.locator(".clicks").boundingBox();
+    assert.ok(buttons.y + buttons.height <= height, "mouse buttons fit on initial screen");
+  }
+  for (const button of await page.locator(".dock button").all()) {
+    await button.click({ trial: true });
+  }
   await page.click("#setup");
   assert.ok(await page.isVisible("dialog"));
   await page.keyboard.press("Escape");
@@ -80,6 +87,15 @@ async function check(browser, width) {
   await page.click("#menu [data-app=photos]");
   assert.equal(await page.getAttribute(".screen", "data-wallpaper"), "1");
   await page.click("#keyboard");
+  if (width === 390) {
+    await page.setViewportSize({ width, height: 390 });
+    await page.waitForFunction(() => {
+      const note = document.querySelector("#notes").getBoundingClientRect();
+      const input = document.querySelector("#draft").getBoundingClientRect();
+      return note.top >= 0 && input.bottom <= visualViewport.height;
+    });
+    await page.setViewportSize({ width, height });
+  }
   await page.fill("#draft", "GlideKey <b> 🚀");
   await page.click("#erase");
   assert.equal(await page.textContent("#notes"), "GlideKey <b> ");
@@ -106,14 +122,16 @@ async function check(browser, width) {
   assert.equal(await page.inputValue("#draft"), "");
   assert.equal(await page.getAttribute(".screen", "data-wallpaper"), "0");
   assert.deepEqual(errors, []);
-  console.log("PASS", width);
+  console.log("PASS", width, height);
   await page.close();
 }
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_BIN });
   try {
-    for (const width of [1440, 390, 320, 768, 1024]) await check(browser, width);
+    const sizes = [[320, 568], [390, 844], [412, 915], [640, 800], [768, 1024],
+      [844, 390], [901, 720], [1024, 768], [1440, 900]];
+    for (const [width, height] of sizes) await check(browser, width, height);
   } finally {
     await browser.close();
   }

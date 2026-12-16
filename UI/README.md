@@ -24,7 +24,7 @@ build/ui-tests/node_modules/.bin/playwright install chromium
 NODE_PATH="$PWD/build/ui-tests/node_modules" node UI/tests/smoke.cjs
 ```
 
-If you already have Chrome, set `CHROME_BIN` to the executable path and skip the Chromium download. The suite checks mouse, touch, keyboard, reset, pairing help, external requests and accessibility at five viewport widths.
+If you already have Chrome, set `CHROME_BIN` to the executable path and skip the Chromium download. The suite checks mouse, touch, keyboard, reset, pairing help, external requests and accessibility at nine portrait and landscape sizes. At 390 × 844 it also checks that the mouse buttons fit on the initial screen and that the TV note stays visible as the viewport shrinks.
 
 ## Assets
 
