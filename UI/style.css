@@ -97,3 +97,83 @@ em { color: var(--orange); font-style: normal; }
   .download { padding: 14px 21px; font-size: 16px; }
   .intro p { font-size: 17px; }
 }
+
+/* All the hardware scales from the width of the stage. */
+.demo {
+  position: relative;
+  container-type: inline-size;
+  aspect-ratio: 1.39;
+  width: 100%;
+  max-width: 840px;
+  margin-inline: auto;
+  isolation: isolate;
+  user-select: none;
+}
+.tv {
+  position: absolute;
+  top: 2%;
+  right: 0;
+  width: 90%;
+  border-radius: 1.38cqw;
+  background: linear-gradient(165deg,#51514f,#0a0a0a 33%,#343434 80%,#111);
+  box-shadow: inset 0 0 0 1px #171715, inset 0 0 0 2px #ffffff30,
+              0 1.8cqw 3cqw -1.5cqw #40260f66;
+  padding: 1.15cqw 1.15cqw 1.65cqw;
+}
+.tv::before, .tv::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 10%;
+  height: 9%;
+  top: 98%;
+  left: 10%;
+  clip-path: polygon(72% 0,100% 0,14% 100%,0 100%,0 88%);
+  background: linear-gradient(150deg, #111 42%,#5b5958 45%, #141414 54%);
+}
+.tv::after { left: auto; right: 10%; transform: scaleX(-1); }
+.demo::before {
+  content: "";
+  position: absolute;
+  inset: 72% -3% 11% 7%;
+  background: radial-gradient(ellipse, #41291840, transparent 69%);
+  filter: blur(.6cqw);
+}
+.screen { position: relative; overflow: hidden; border-radius: .42cqw; background: #101114; }
+.scene { display: block; width: 100%; height: auto; pointer-events: none; }
+.dock {
+  position: absolute;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: .95cqw;
+  padding: .85cqw;
+  border-radius: 1.9cqw;
+  border: 1px solid #fffe;
+  border-color: #ffffff52;
+  background: #ffffff36;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 .5cqw 1cqw #0003;
+}
+.dock button {
+  width: 4.7cqw;
+  aspect-ratio: 1;
+  background: linear-gradient(#fff,#e9eaf0);
+  border-radius: 25%;
+  overflow: hidden;
+  box-shadow: 0 .22cqw .35cqw #00163552;
+}
+.dock [data-app="guide"] { background: #f5f7fa; }
+.dock [data-app="clock"] { background: #19191d; }
+.dock svg { display: block; }
+.dock button:is(:hover,:focus-visible,.target) { transform: translateY(-12%) scale(1.13); }
+#cursor {
+  position: absolute;
+  top: 43%;
+  left: 48%;
+  width: 5cqw;
+  filter: drop-shadow(0 .3cqw .3cqw #0005);
+  pointer-events: none;
+}
+#cursor svg { display: block; }
