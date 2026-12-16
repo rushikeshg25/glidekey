@@ -160,16 +160,20 @@ public final class MainActivity extends Activity {
             return;
         }
         ui.add(page, ui.label("Pair a computer", 30, TEXT, true), 0, 28);
-        ui.add(page, ui.label("Make this device visible, then choose “" + adapter.getName()
-            + "” in your computer’s Bluetooth settings. Only accept a pairing you started.", 16, MUTED, false), 0, 12);
+        ui.add(page, ui.label("Make this device visible. In your computer’s Bluetooth settings, choose the name below and confirm the matching code.", 16, MUTED, false), 0, 12);
+        String localName = adapter.getName();
+        TextView name = ui.label(localName == null ? "Check your device name in Bluetooth settings" : localName,
+            21, TEXT, true);
+        name.setTextIsSelectable(true);
+        ui.add(page, name, 0, 24);
         ui.add(page, ui.action("Make visible for 2 minutes", true, () -> {
             requestingVisibility = true;
             startActivityForResult(new Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
                 .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120), VISIBLE);
         }), 0, 20);
-        ui.add(page, ui.label("Paired devices", 19, TEXT, true), 0, 28);
+        ui.add(page, ui.label("Paired devices", 17, TEXT, true), 0, 28);
         java.util.Set<BluetoothDevice> paired = adapter.getBondedDevices();
-        if (paired.isEmpty()) ui.add(page, ui.label("Your computer will appear here after pairing.", 15, MUTED, false), 0, 8);
+        if (paired.isEmpty()) ui.add(page, ui.label("Paired computers will appear here.", 15, MUTED, false), 0, 8);
         for (BluetoothDevice device : paired) {
             String address = device.getAddress();
             ui.add(page, ui.action(name(device) + "  ·  " + address.substring(address.length() - 5),
@@ -198,7 +202,7 @@ public final class MainActivity extends Activity {
         }
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        int width = Math.min(ui.dp(568), getResources().getDisplayMetrics().widthPixels);
+        int width = Math.min(ui.dp(480), getResources().getDisplayMetrics().widthPixels);
         root.addView(scroll, new FrameLayout.LayoutParams(width, -1, Gravity.CENTER));
         LinearLayout page = ui.box(false);
         ui.pad(page, 24, 24);
@@ -206,15 +210,13 @@ public final class MainActivity extends Activity {
         boolean ready = session != null && session.ready;
         boolean home = !ready && (session == null || session.error != null);
         if (home) {
-            ImageView icon = new ImageView(this);
-            icon.setImageDrawable(getApplicationInfo().loadIcon(getPackageManager()));
-            LinearLayout.LayoutParams size = new LinearLayout.LayoutParams(ui.dp(72), ui.dp(72));
-            size.gravity = Gravity.CENTER_HORIZONTAL;
-            page.addView(icon, size);
-            TextView title = ui.label("GlideKey", 34, TEXT, true);
+            boolean compact = getResources().getConfiguration().screenHeightDp < 500;
+            if (!compact) page.addView(new KeyArt(this), -1, ui.dp(162));
+            TextView title = ui.label("GlideKey", compact ? 32 : 44, TEXT, true);
+            title.setLetterSpacing(-0.045f);
             title.setGravity(Gravity.CENTER);
-            ui.add(page, title, 0, 18);
-            TextView subtitle = ui.label("Bluetooth keyboard & trackpad", 17, MUTED, false);
+            ui.add(page, title, 0, compact ? 0 : 24);
+            TextView subtitle = ui.label("Bluetooth keyboard and trackpad", 16, MUTED, false);
             subtitle.setGravity(Gravity.CENTER);
             ui.add(page, subtitle, 0, 6);
         } else {
@@ -238,15 +240,12 @@ public final class MainActivity extends Activity {
                 ui.add(page, reconnect, 0, 36);
                 ui.add(page, ui.action("Other computers", false, this::start), 0, 10);
             }
-            Button help = ui.action("How to pair", false, () -> new android.app.AlertDialog.Builder(this)
+            Button help = ui.quiet("How to pair", () -> new android.app.AlertDialog.Builder(this)
                 .setTitle("Pair your computer")
                 .setMessage("1. Tap Connect a computer and allow Nearby devices if prompted.\n\n"
                     + "2. Tap Make visible for 2 minutes.\n\n"
                     + "3. Select this device in your computer’s Bluetooth settings. Confirm the code on both devices.")
                 .setPositiveButton("Got it", null).show());
-            help.setBackground(new android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf(SOFT), null, ui.shape(PANEL, 14)));
-            help.setTextColor(MUTED);
             ui.add(page, help, 0, 6);
             if (!allowed() && notice != null) ui.add(page, ui.action("App settings", false,
                 () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -254,7 +253,7 @@ public final class MainActivity extends Activity {
         } else {
             ui.add(page, ui.label("Checking Bluetooth HID support…", 20, TEXT, true), 0, 28);
         }
-        if (session != null && !home) ui.add(page, ui.action("Cancel", false, () -> {
+        if (session != null && !home) ui.add(page, ui.quiet("Cancel", () -> {
             stop();
             notice = null;
             render();
