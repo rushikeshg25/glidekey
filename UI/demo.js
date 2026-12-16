@@ -6,6 +6,9 @@ const cursor = $("#cursor");
 const pad = $("#pad");
 const contact = $(".contact");
 const popup = $(".popup");
+const draft = $("#draft");
+const notes = $("#notes");
+const placeholder = notes.textContent;
 let x, y, gesture, target;
 let wallpaper = 0;
 
@@ -32,6 +35,9 @@ function show(app) {
 }
 
 function reset() {
+  draft.value = "";
+  notes.textContent = placeholder;
+  typing(false);
   wallpaper = 0;
   desktop.dataset.wallpaper = "0";
   move(48, 43);
@@ -111,6 +117,47 @@ pad.addEventListener("keydown", event => {
 });
 $("#left").addEventListener("click", clickAtPointer);
 $("#right").addEventListener("click", () => show($("#menu").hidden ? "menu" : null));
+
+function typing(enabled) {
+  $("#keyboard").setAttribute("aria-pressed", String(enabled));
+  $("#mouse").setAttribute("aria-pressed", String(!enabled));
+  pad.hidden = $(".clicks").hidden = enabled;
+  $(".typing").hidden = !enabled;
+  $(".hint span").textContent = enabled ? "Type on the TV!" : "Try the trackpad!";
+  if (enabled) {
+    mirror();
+    draft.focus({preventScroll: true});
+  }
+}
+
+function mirror() {
+  notes.textContent = draft.value || "Start typing…";
+  show("notes");
+  notes.scrollTop = notes.scrollHeight;
+}
+
+$("#keyboard").addEventListener("click", () => typing(true));
+$("#mouse").addEventListener("click", () => typing(false));
+draft.addEventListener("input", mirror);
+$(".typing").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  let start = draft.selectionStart;
+  let end = draft.selectionEnd;
+  if (button.id === "clear") {
+    start = 0;
+    end = draft.value.length;
+  } else if (button.id === "erase" && start === end && start > 0) {
+    // Keep surrogate pairs together when deleting a pasted symbol.
+    start -= Array.from(draft.value.slice(0, start)).pop().length;
+  }
+  const text = button.id === "enter" ? "\n" : button.dataset.insert || "";
+  if (draft.value.length - (end - start) + text.length <= draft.maxLength) {
+    draft.setRangeText(text, start, end, "end");
+    mirror();
+  }
+  draft.focus({preventScroll: true});
+});
 
 updateClock();
 setInterval(updateClock, 10000);

@@ -354,3 +354,39 @@ em { color: var(--orange); font-style: normal; }
   .scene { transition: filter .4s; }
   .dock button { transition: transform .15s; }
 }
+
+[hidden] { display: none !important; }
+.typing {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0,1fr) repeat(3, 19cqw);
+  gap: 3cqw;
+  padding-top: 6cqw;
+  min-height: 0;
+}
+#draft, #clear { grid-column: 1 / -1; }
+#draft {
+  padding: 3cqw;
+  color: white;
+  caret-color: #ffad62;
+  background: #252629;
+  border: 1px solid #737579;
+  border-radius: 4cqw;
+  resize: none;
+  width: 100%;
+  height: 100%;
+  font: 500 max(16px, 7cqw)/1.25 "DM Sans", sans-serif;
+}
+#draft::placeholder { color: #c6c6c7; }
+.typing button { background: #393b40; font-weight: 650; }
+.typing button:active { background: #565861; }
+#enter { color: #21150c; background: #ffad62; }
+#notes {
+  font-size: max(15px, 3cqw);
+  font-weight: 650;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 18cqw;
+  overflow: auto;
+}

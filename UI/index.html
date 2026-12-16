@@ -45,7 +45,7 @@
             <button id="close" aria-label="Close TV window">×</button>
             <div id="guide" hidden>Slide on the phone to move the pointer. Tap a dock icon to open it. Try typing in Keyboard mode.</div>
             <div id="clock" hidden><strong></strong><span></span></div>
-            <div id="notes" hidden>Choose Keyboard on the phone to type.</div>
+            <div id="notes" aria-live="polite" hidden>Choose Keyboard on the phone to type.</div>
             <div id="menu" hidden>
               <button data-app="photos">Change wallpaper</button>
               <button data-app="reset">Reset demo</button>
@@ -111,6 +111,14 @@
           <button id="pad" aria-label="Trackpad. Swipe or use arrow keys to move. Tap or press Enter to click.">
             <span class="contact"></span>
           </button>
+          <div class="typing" hidden>
+            <textarea id="draft" rows="2" maxlength="120" aria-label="Type on the TV" placeholder="Type here…" autocomplete="off" spellcheck="false"></textarea>
+            <button data-insert="Hello!">Hello!</button>
+            <button id="erase" aria-label="Backspace">⌫</button>
+            <button data-insert=" ">Space</button>
+            <button id="enter">Enter</button>
+            <button id="clear">Clear text</button>
+          </div>
           <div class="clicks">
             <button id="left">Left</button>
             <button id="right">Right</button>
