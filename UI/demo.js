@@ -162,3 +162,9 @@ $(".typing").addEventListener("click", event => {
 updateClock();
 setInterval(updateClock, 10000);
 reset();
+
+$("#reset").addEventListener("click", reset);
+$("#setup").addEventListener("click", event => {
+  event.preventDefault();
+  $("dialog").showModal();
+});

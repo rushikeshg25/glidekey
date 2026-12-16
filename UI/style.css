@@ -36,7 +36,7 @@ header { padding: 32px 0; justify-content: space-between; }
 nav { gap: 34px; font-size: 15px; font-weight: 620; }
 .source { padding: 11px 17px; gap: 9px; border-radius: 100px; border: 1px solid #c9c8c2; }
 .source svg { width: 20px; }
-.source span { font-size: 18px; line-height: 1; }
+.source .external { font-size: 18px; line-height: 1; }
 .source:hover { background: #eae9e4; }
 #setup:hover, .version:hover { text-decoration: underline; text-underline-offset: 4px; }
 main {
@@ -44,19 +44,21 @@ main {
   display: grid;
   grid-template-columns: 42% 58%;
   align-items: center;
-  padding: 6vh 0 9vh;
+  padding: 4vh 0 6vh;
 }
 .intro { padding-right: 4%; }
 h1 {
-  font-size: clamp(48px, 6.56vw, 103px);
-  font-weight: 750;
+  font-size: clamp(48px, 6.35vw, 100px);
+  font-weight: 730;
   line-height: .99;
-  letter-spacing: -.079em;
+  letter-spacing: -.066em;
+  word-spacing: .035em;
   margin: 0 0 .33em -.05em;
 }
 em { color: var(--orange); font-style: normal; }
 .intro p {
-  max-width: 22em;
+  max-width: 21em;
+  text-wrap: pretty;
   font-size: clamp(18px, 1.45vw, 23px);
   line-height: 1.5;
   letter-spacing: -.022em;
@@ -81,9 +83,9 @@ em { color: var(--orange); font-style: normal; }
 .version { font-size: 15px; color: #62615e; font-weight: 570; padding: 10px 0; }
 
 @media (max-width: 900px) {
-  main { grid-template-columns: 1fr; gap: 42px; padding: 40px 0; }
+  main { grid-template-columns: 1fr; gap: 40px; padding: 26px 0 44px; }
   .intro { text-align: center; padding: 0; }
-  h1 { font-size: clamp(44px, 11vw, 80px); }
+  h1 { font-size: clamp(44px, 12.5vw, 80px); }
   .intro p { margin: auto; }
   .actions { margin-top: 24px; justify-content: center; }
 }
@@ -93,7 +95,7 @@ em { color: var(--orange); font-style: normal; }
   .brand img { width: 32px; height: 32px; }
   nav { gap: 14px; font-size: 14px; }
   .source { border: 0; padding: 10px 0; gap: 5px; }
-  .source span { display: none; }
+  .source .external { display: none; }
   .download { padding: 14px 21px; font-size: 16px; }
   .intro p { font-size: 17px; }
 }
@@ -150,8 +152,7 @@ em { color: var(--orange); font-style: normal; }
   gap: .95cqw;
   padding: .85cqw;
   border-radius: 1.9cqw;
-  border: 1px solid #fffe;
-  border-color: #ffffff52;
+  border: 1px solid #ffffff52;
   background: #ffffff36;
   backdrop-filter: blur(14px);
   box-shadow: 0 .5cqw 1cqw #0003;
@@ -389,4 +390,51 @@ em { color: var(--orange); font-style: normal; }
   overflow-wrap: anywhere;
   max-height: 18cqw;
   overflow: auto;
+}
+
+footer, .platforms, .platforms span, #reset { display: flex; align-items: center; }
+footer {
+  justify-content: space-between;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  color: #494945;
+  font-size: 15px;
+  font-weight: 590;
+}
+.platforms { gap: 28px; }
+.platforms span, #reset { gap: 9px; }
+.platforms span:first-child { color: #706f68; font-weight: 480; }
+.platforms svg { fill: currentColor; width: 18px; }
+.platforms span:last-child svg { width: 22px; }
+#reset { padding: 12px 0; }
+#reset svg { width: 18px; }
+#reset:hover { color: #ac390a; }
+dialog {
+  background: var(--paper);
+  color: var(--ink);
+  width: min(92%, 480px);
+  border: 0;
+  border-radius: 24px;
+  padding: clamp(22px, 4vw, 36px);
+  line-height: 1.5;
+}
+dialog::backdrop { background: #15120f8c; }
+dialog h2 { margin: 0 36px 18px 0; font-size: 28px; line-height: 1.1; letter-spacing: -.05em; }
+dialog p { color: #51504b; margin-bottom: 0; }
+dialog ol { padding-left: 1.25em; }
+dialog li { padding-left: 5px; margin: 12px 0; }
+dialog li::marker { color: #b63b0d; font-weight: 750; }
+dialog button { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; font-size: 28px; }
+@media (max-width: 720px) {
+  footer { flex-direction: column-reverse; gap: 12px; padding: 12px 0 24px; }
+  .platforms { font-size: 13px; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .platforms span { gap: 5px; }
+  .platforms span:first-child { display: none; }
+  .platforms svg { width: 14px; }
+  .platforms span:last-child svg { width: 18px; }
+}
+@media (max-width: 365px) {
+  .repo-name { display: none; }
+  .source { padding: 10px 6px; }
+  .source svg { width: 23px; }
 }
