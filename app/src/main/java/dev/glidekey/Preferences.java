@@ -66,12 +66,12 @@ final class Preferences {
         AlertDialog dialog = new AlertDialog.Builder(ui.context).setTitle("Settings").setView(scroll)
             .setPositiveButton("Done", null).setOnDismissListener(d -> update.run()).show();
         dialog.getWindow().setBackgroundDrawable(ui.shape(PANEL, 24));
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(MINT);
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ACCENT);
         return dialog;
     }
 
     private void section(String title) {
-        ui.add(panel, ui.label(title, 16, MINT, true), 0, 16);
+        ui.add(panel, ui.label(title, 16, ACCENT, true), 0, 16);
     }
 
     private void toggle(String title, String key, boolean value, Consumer<Boolean> change) {

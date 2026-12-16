@@ -46,7 +46,7 @@ final class Controller {
         ImageView mark = new ImageView(ui.context);
         mark.setImageDrawable(ui.context.getApplicationInfo().loadIcon(ui.context.getPackageManager()));
         top.addView(mark, ui.dp(32), ui.dp(32));
-        TextView device = ui.label(host, 17, MINT, true);
+        TextView device = ui.label(host, 17, ACCENT, true);
         device.setSingleLine(true);
         device.setEllipsize(android.text.TextUtils.TruncateAt.END);
         ui.add(top, device, 1, 10);

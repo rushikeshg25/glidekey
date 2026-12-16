@@ -12,9 +12,10 @@ import android.os.Build;
 import android.widget.*;
 
 final class Ui {
-    static final int BG = 0xff10151c, PANEL = 0xff1a222d, KEY = 0xff2b3746,
-        TEXT = 0xfff3f7fa, MUTED = 0xffb2c0d0, MINT = 0xff89f1cd,
-        DARK = 0xff0c2822, SOFT = 0xff203e3c, WARNING = 0xffffc390;
+    static final int BG = 0xff18191b, PANEL = 0xff26282b, KEY = 0xff383b40,
+        TEXT = 0xfff5f2eb, MUTED = 0xffb5b7bb, ACCENT = 0xffffad62,
+        DARK = 0xff221a12, SOFT = 0xff403226, WARNING = 0xffff997d,
+        EDGE = 0xff494c51;
     final Context context;
 
     final Gestures.Options options;
@@ -89,6 +90,9 @@ final class Ui {
         b.setAllCaps(false);
         b.setText(text);
         b.setTextSize(15);
+        b.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        b.setLetterSpacing(0);
+        b.setGravity(Gravity.CENTER);
         b.setMinimumWidth(0);
         b.setMinWidth(0);
         b.setMinHeight(dp(48));
@@ -102,8 +106,17 @@ final class Ui {
 
     void paint(Button b, boolean active) {
         b.setTextColor(active ? DARK : TEXT);
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(active ? 0x33000000 : 0x44ffffff),
-            shape(active ? MINT : KEY, 14), null));
+        GradientDrawable face = shape(active ? ACCENT : KEY, 10);
+        face.setStroke(dp(1), active ? 0xffffc18a : EDGE);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(active ? 0x33000000 : 0x33ffffff),
+            face, null));
+    }
+
+    Button quiet(String title, Runnable action) {
+        Button b = action(title, false, action);
+        b.setTextColor(MUTED);
+        b.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33ffffff), null, shape(KEY, 10)));
+        return b;
     }
 
     LinearLayout heading(String status) {
@@ -114,7 +127,7 @@ final class Ui {
         mark.setImageDrawable(context.getApplicationInfo().loadIcon(context.getPackageManager()));
         row.addView(mark, dp(38), dp(38));
         add(row, label("GlideKey", 22, TEXT, true), 1, 10);
-        TextView pill = label(status, 13, MINT, true);
+        TextView pill = label(status, 13, ACCENT, true);
         pill.setBackground(shape(SOFT, 24));
         pad(pill, 14, 8);
         if (stack) {

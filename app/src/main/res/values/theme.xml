@@ -1,0 +1,14 @@
+<resources>
+    <style name="GlideKey" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#18191B</item>
+        <item name="android:colorAccent">#FFAD62</item>
+        <item name="android:colorControlActivated">#FFAD62</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:alertDialogTheme">@style/GlideDialog</item>
+    </style>
+    <style name="GlideDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">#FFAD62</item>
+        <item name="android:colorBackground">#26282B</item>
+        <item name="android:textColorPrimary">#F5F2EB</item>
+    </style>
+</resources>

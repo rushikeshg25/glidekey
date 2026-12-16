@@ -115,11 +115,11 @@ final class Trackpad extends View {
         if (touching) {
             paint.setColor(0x5589f1cd);
             c.drawCircle(x, y, ui.dp(26), paint);
-            paint.setColor(MINT);
+            paint.setColor(ACCENT);
             c.drawCircle(x, y, ui.dp(6), paint);
             return;
         }
-        paint.setColor(drag ? MINT : MUTED);
+        paint.setColor(drag ? ACCENT : MUTED);
         boolean icon = getHeight() > ui.dp(mini ? 110 : 150);
         if (icon) {
             float mid = getWidth()/2f, top = getHeight()/2f - ui.dp(32);

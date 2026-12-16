@@ -224,7 +224,7 @@ public final class MainActivity extends Activity {
             timer.removeCallbacks(expired);
             notice = session.error;
         }
-        if (notice != null) ui.add(page, ui.label(notice, 16, notice.startsWith("Visible for") ? MINT : WARNING, false), 0, 24);
+        if (notice != null) ui.add(page, ui.label(notice, 16, notice.startsWith("Visible for") ? ACCENT : WARNING, false), 0, 24);
         if (ready) {
             devices(page);
         } else if (home) {
