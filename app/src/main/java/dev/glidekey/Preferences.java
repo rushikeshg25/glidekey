@@ -3,7 +3,7 @@ package dev.glidekey;
 import android.app.AlertDialog;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.view.Gravity;
+import android.view.View;
 import android.widget.*;
 import java.util.function.Consumer;
 import java.util.function.IntConsumer;
@@ -47,18 +47,15 @@ final class Preferences {
     AlertDialog show(Runnable update) {
         ScrollView scroll = new ScrollView(ui.context);
         scroll.addView(panel);
-        section("Trackpad");
+        choose("Computer", "desktop", new String[]{"Ubuntu", "Windows", "macOS"}, options.desktop, i -> options.desktop = i);
         choose("Scroll speed", "scroll", new String[]{"Slow", "Normal", "Fast"}, options.scroll, i -> options.scroll = i);
+        section("Trackpad");
         toggle("Pointer acceleration", "accelerate", options.accelerate, v -> options.accelerate = v);
         toggle("Natural scrolling", "natural", options.natural, v -> options.natural = v);
         toggle("Momentum scrolling", "momentum", options.momentum, v -> options.momentum = v);
         toggle("Double-tap to drag", "tapDrag", options.tapDrag, v -> options.tapDrag = v);
-        section("Gestures");
-        choose("Computer", "desktop", new String[]{"Ubuntu", "Windows", "macOS"}, options.desktop, i -> options.desktop = i);
         toggle("Gesture shortcuts", "shortcuts", options.shortcuts, v -> options.shortcuts = v);
-        ui.add(panel, ui.label("Swipe sideways with two fingers for browser history. Pinch to zoom. "
-            + "Swipe with three fingers to switch workspaces or up for overview. Tap with four to show the desktop.", 14, MUTED, false), 0, 4);
-        ui.add(panel, ui.label("Tap with two fingers for right click or three fingers for middle click.", 14, MUTED, false), 0, 10);
+        guide();
         section("Session");
         toggle("Mini trackpad while typing", "mini", options.mini, v -> options.mini = v);
         toggle("Haptic feedback", "haptics", options.haptics, v -> options.haptics = v);
@@ -66,7 +63,9 @@ final class Preferences {
         AlertDialog dialog = new AlertDialog.Builder(ui.context).setTitle("Settings").setView(scroll)
             .setPositiveButton("Done", null).setOnDismissListener(d -> update.run()).show();
         dialog.getWindow().setBackgroundDrawable(ui.shape(PANEL, 24));
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(ACCENT);
+        Button done = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        done.setAllCaps(false);
+        done.setTextColor(ACCENT);
         return dialog;
     }
 
@@ -91,18 +90,58 @@ final class Preferences {
     }
 
     private void choose(String title, String key, String[] labels, int selected, IntConsumer change) {
-        LinearLayout row = ui.box(true);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        ui.add(row, ui.label(title, 15, TEXT, false), 1, 0);
-        Button b = ui.action(labels[selected], false, () -> {});
-        b.setOnClickListener(v -> {
-            int next = (store.getInt(key, selected) + 1) % labels.length;
-            change.accept(next);
-            store.edit().putInt(key, next).apply();
-            b.setText(labels[next]);
-            ui.tick(b);
-        });
-        ui.add(row, b, 0, 8);
+        section(title);
+        android.content.res.Configuration config = ui.context.getResources().getConfiguration();
+        boolean across = config.screenWidthDp >= 345 && config.fontScale <= 1.2f;
+        LinearLayout row = ui.box(across);
         ui.add(panel, row, 0, 8);
+        Button[] choices = new Button[labels.length];
+        for (int i = 0; i < choices.length; i++) {
+            int index = i;
+            Button b = ui.action(labels[i], i == selected, () -> {
+                change.accept(index);
+                store.edit().putInt(key, index).apply();
+                for (int j = 0; j < choices.length; j++) {
+                    choices[j].setSelected(j == index);
+                    ui.paint(choices[j], j == index);
+                }
+                ui.tick(choices[index]);
+            });
+            b.setTextSize(14);
+            b.setSelected(i == selected);
+            ui.pad(b, 2, 6);
+            choices[i] = b;
+            ui.add(row, b, across ? 1 : 0, i == 0 ? 0 : 5);
+        }
+    }
+
+    private void guide() {
+        LinearLayout list = ui.box(false);
+        list.setVisibility(View.GONE);
+        String[][] gestures = {
+            {"Two-finger tap", "Right click"}, {"Three-finger tap", "Middle click"},
+            {"Two fingers sideways", "Browser history"}, {"Pinch", "Zoom"},
+            {"Three fingers sideways", "Workspaces"}, {"Three fingers up", "Overview"},
+            {"Four-finger tap", "Show desktop"}
+        };
+        for (String[] pair : gestures) {
+            LinearLayout row = ui.box(true);
+            ui.add(row, ui.label(pair[0], 14, MUTED, false), 1, 0);
+            TextView result = ui.label(pair[1], 14, TEXT, true);
+            result.setGravity(android.view.Gravity.END);
+            ui.add(row, result, 1, 8);
+            ui.add(list, row, 0, 12);
+        }
+        Button toggle = ui.quiet("Show gesture guide", () -> {});
+        toggle.setTextColor(ACCENT);
+        toggle.setOnClickListener(v -> {
+            boolean open = list.getVisibility() != View.VISIBLE;
+            list.setVisibility(open ? View.VISIBLE : View.GONE);
+            toggle.setText(open ? "Hide gesture guide" : "Show gesture guide");
+            if (open) list.post(() -> list.requestRectangleOnScreen(
+                new android.graphics.Rect(0, 0, list.getWidth(), list.getHeight())));
+        });
+        ui.add(panel, toggle, 0, 0);
+        ui.add(panel, list, 0, 0);
     }
 }

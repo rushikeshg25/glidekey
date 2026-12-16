@@ -20,11 +20,13 @@ def shell(*args):
     return adb("shell", *args).decode().strip()
 
 
-def find(label):
+def find(label, *, selected=False):
     for _ in range(5):
         shell("uiautomator", "dump", "/data/local/tmp/glide.xml")
         tree = ET.fromstring(shell("cat", "/data/local/tmp/glide.xml"))
         for node in tree.iter("node"):
+            if selected and node.get("selected") != "true":
+                continue
             if node.get("text", "").casefold() == label.casefold() or node.get("content-desc") == label:
                 return list(map(int, re.findall(r"\d+", node.get("bounds"))))
         time.sleep(1)
@@ -64,27 +66,27 @@ def smoke():
     capture("trackpad")
     tap("Settings")
     find("Pointer acceleration")
-    tap("Ubuntu")
-    find("Windows")
-    tap("Windows")
-    find("macOS")
-    tap("macOS")
-    find("Ubuntu")
-    tap("Normal")
-    find("Fast")
-    tap("Fast")
-    tap("Slow")
-    find("Normal")
+    for option in ("Windows", "macOS", "Ubuntu", "Fast", "Slow", "Normal"):
+        tap(option)
+        find(option, selected=True)
     capture("settings")
+    tap("Show gesture guide")
+    find("Middle click")
+    find("Show desktop")
+    capture("guide")
     tap("Done")
     find("Drag")
     shell("input", "swipe", "150", "600", "550", "850", "100")
     find("Pointer moved")
     tap("Drag")
+    find("Drop", selected=True)
+    capture("drag")
     tap("Drop")
     tap("Right")
     find("Right click")
+    find("Trackpad", selected=True)
     tap("Keyboard")
+    find("Keyboard", selected=True)
     mini = "Mini trackpad. Tap to click, slide to move, two fingers to scroll."
     x, y, right, bottom = find(mini)
     mid = str((y + bottom) // 2)
@@ -99,6 +101,7 @@ def smoke():
     shell("input", "tap", "685", "1470")
     find("Enter")
     tap("Ctrl")
+    find("Ctrl", selected=True)
     shell("input", "tap", "298", "1380")
     find("Copy")
     tap("Ctrl")

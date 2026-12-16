@@ -7,6 +7,10 @@
 - The Android 17 emulator displayed the real Nearby devices prompt. After approval, the system registered the HID application and granted a 120-second visibility request. These checks used the Android Bluetooth service.
 - The emulator test uses a separate controller test APK with a simulated host for swipes, right-click, drag and drop, Ctrl+Tab, live Gboard input, Ctrl+C, Backspace, Enter, F12 and text composition. It checks a 375 dp wide phone, landscape controls and a 2408 × 1720 tablet viewport at 320 dpi. The tablet check opens the keyboard with one tap. A separate input connection test checks unfinished words, Tab ordering, canceled drafts, stale callbacks, uppercase shortcuts and rejected characters. The screenshots show the emulator, with a simulated Ubuntu host for the controls. The normal APK handles the HID registration and cancellation checks.
 
+## Controller interface checks
+
+The emulator test selects all three computer presets and all three scroll speeds. It checks the selected state of each option, both input tabs, the drag lock and Ctrl. It also expands the gesture guide and checks the first and last groups of actions. The screenshots use an English emulator with Gboard. A separate visual check at 320 dp wide with 140% font scaling confirmed that the header stays readable and Settings stacks the choices vertically. The keyboard appearance follows the Android input method.
+
 ## v0.2.0 checks
 
 - [GesturesTest](../tests/GesturesTest.java) feeds time-stamped touch sequences to the recognizer. It checks button reports and releases, shortcut mappings, acceleration, pinch direction, interrupted motion, reversal after a flick and cancellation during a drag.

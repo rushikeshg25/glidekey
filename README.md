@@ -27,7 +27,7 @@ Keep GlideKey visible and the screen unlocked. Tap **End** to disconnect. After 
 | Move and click | Slide one finger. Tap with one, two or three fingers for left, right or middle click. |
 | Scroll | Slide two fingers vertically. Flick for momentum. Tap to stop without clicking. |
 | Drag | Tap once, touch down again nearby and slide. Lift to release. For longer moves use **Drag** and **Drop**. |
-| Adjust speed | Tap **Speed** in the header to cycle through 1×, 2× and ½×. |
+| Adjust speed | Tap the speed value in the header to cycle through 1×, 2× and ½×. |
 | Type | Open **Keyboard** to type directly with your Android keyboard. Move or click on the mini trackpad above the shortcut rows without hiding the keyboard. On a wide tablet, tap the typing area and use the trackpad beside it. |
 | Compose | Use **Type text** to review and send up to 500 characters. |
 | Desktop keys | Use the rows above the keyboard. Tap **Fn** for F1–F12, navigation and editing keys. |
@@ -35,7 +35,7 @@ Keep GlideKey visible and the screen unlocked. Tap **End** to disconnect. After 
 
 ### Trackpad settings
 
-Tap the gear in the controller header. Tap the value beside **Computer** to cycle through Ubuntu, Windows and macOS. Apps and desktop environments can override these shortcuts. Turn off **Gesture shortcuts** to keep standard pointing, taps, dragging and vertical scrolling only.
+Tap the gear in the controller header. Under **Computer**, select Ubuntu, Windows or macOS. Tap **Show gesture guide** for a quick reminder while connected. Apps and desktop environments can override these shortcuts. Turn off **Gesture shortcuts** to keep standard pointing, taps, dragging and vertical scrolling only.
 
 | Gesture | Ubuntu / GNOME | Windows | macOS |
 | --- | --- | --- | --- |
@@ -45,11 +45,19 @@ Tap the gear in the controller header. Tap the value beside **Computer** to cycl
 | Three fingers up for overview | Super | Win + Tab | Control + ↑ |
 | Four-finger tap for desktop | Super + D | Win + D | F11 |
 
-**Pointer acceleration** gives fine control at low speeds and covers more distance on a quick swipe. **Natural scrolling** reverses wheel direction. Tap the value beside **Scroll speed** to choose Slow, Normal or Fast.
+**Pointer acceleration** gives fine control at low speeds and covers more distance on a quick swipe. **Natural scrolling** reverses wheel direction. Under **Scroll speed**, select Slow, Normal or Fast.
 
 Settings also control momentum, double-tap dragging, the mini trackpad and haptic feedback. Haptics follow Android's system preferences. **Keep screen awake** is off by default and only applies while the controller is visible. The mini trackpad appears on single-panel screens at least 480 dp tall when Android shows the keyboard. Short landscape screens prioritize the shortcut row.
 
 GlideKey stores settings and the last connected computer’s Bluetooth address locally. Quick reconnect requires a current pairing and an explicit tap.
+
+<details>
+<summary>View Settings and the gesture guide</summary>
+
+<img src="docs/settings.png" width="42%" alt="Computer, scroll speed and trackpad options">
+<img src="docs/guide.png" width="42%" alt="Expanded gesture guide and session settings">
+
+</details>
 
 ### Text and layout
 
