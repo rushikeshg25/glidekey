@@ -168,7 +168,7 @@ em { color: var(--orange); font-style: normal; }
 .dock [data-app="guide"] { background: #f5f7fa; }
 .dock [data-app="clock"] { background: #19191d; }
 .dock svg { display: block; }
-.dock button:is(:hover,:focus-visible,.target) { transform: translateY(-12%) scale(1.13); }
+.dock button:is(:hover,:focus-visible,.target) { transform: scale(1.13); }
 #cursor {
   position: absolute;
   top: 43%;
@@ -217,7 +217,7 @@ em { color: var(--orange); font-style: normal; }
   border: 2.65cqw solid #060606;
   border-radius: 13.5% / 6.5%;
   padding: 4cqw 5cqw 0;
-  font-size: 6.25cqw;
+  font-size: max(11px, 6.25cqw);
   display: flex;
   flex-direction: column;
   box-shadow: inset 0 0 0 .45cqw #ffffff15;
@@ -258,6 +258,7 @@ em { color: var(--orange); font-style: normal; }
 .modes, .clicks { display: flex; font-weight: 650; }
 .glass button { flex: 1; border-radius: 4cqw; }
 .modes button {
+  min-height: 34px;
   border-radius: 0;
   padding: 5cqw 0;
   color: #c1c3ca;
@@ -309,7 +310,7 @@ em { color: var(--orange); font-style: normal; }
   .demo { max-width: 620px; }
 }
 @media (max-width: 640px) {
-  .demo { aspect-ratio: 1 / 1.65; }
+  .demo { max-width: 430px; aspect-ratio: 1 / 1.65; }
   .tv { width: 100%; top: 0; }
   .demo::before { inset: 33% 0 60%; }
   .phone { width: 52%; left: 4%; transform: rotate(-3deg); padding: .8%; }
@@ -322,8 +323,18 @@ em { color: var(--orange); font-style: normal; }
 
 .contact { pointer-events: none; }
 #cursor { transform-origin: top left; }
-.screen[data-wallpaper="1"] .scene { filter: hue-rotate(50deg) saturate(.8); }
-.screen[data-wallpaper="2"] .scene { filter: hue-rotate(188deg) saturate(.85); }
+#pulse {
+  position: absolute;
+  top: -40%;
+  left: -45%;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid white;
+  opacity: 0;
+}
+.screen[data-wallpaper="1"] .scene { filter: hue-rotate(-34deg) saturate(.84) brightness(.83); }
+.screen[data-wallpaper="2"] .scene { filter: grayscale(1) contrast(1.12); }
 .popup {
   position: absolute;
   inset: 12% 11% auto 26%;
@@ -379,6 +390,7 @@ em { color: var(--orange); font-style: normal; }
   height: 100%;
   font: 500 max(16px, 7cqw)/1.25 "DM Sans", sans-serif;
 }
+#draft:focus { outline: 2px solid #ffad62; outline-offset: -2px; }
 #draft::placeholder { color: #c6c6c7; }
 .typing button { background: #393b40; font-weight: 650; }
 .typing button:active { background: #565861; }

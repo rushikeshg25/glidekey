@@ -4,6 +4,7 @@ const $ = selector => document.querySelector(selector);
 const desktop = $(".screen");
 const cursor = $("#cursor");
 const pad = $("#pad");
+const phone = $(".phone");
 const contact = $(".contact");
 const popup = $(".popup");
 const draft = $("#draft");
@@ -13,17 +14,25 @@ let x, y, gesture, target;
 let wallpaper = 0;
 
 function move(nextX, nextY) {
-  x = Math.max(0, Math.min(98, nextX));
-  y = Math.max(0, Math.min(96, nextY));
+  // Leave the cursor tip in view where the handset overlaps the TV.
+  const screen = desktop.getBoundingClientRect();
+  const handset = phone.getBoundingClientRect();
+  y = Math.max(0, Math.min(93, nextY));
+  const overlaps = screen.top + screen.height * y / 100 >= handset.top;
+  const minX = overlaps ? (handset.right - screen.left) * 100 / screen.width : 0;
+  x = Math.max(minX, Math.min(96, nextX));
   cursor.style.left = x + "%";
   cursor.style.top = y + "%";
 
   // Use the virtual pointer's tip, independent of the physical mouse location.
-  const tip = cursor.getBoundingClientRect();
+  const tipX = screen.left + screen.width * x / 100;
+  const tipY = screen.top + screen.height * y / 100;
   target?.classList.remove("target");
-  target = document.elementsFromPoint(tip.left + 1, tip.top + 1)
-    .find(element => desktop.contains(element) && element.matches("button"));
-  target?.classList.add("target");
+  target = Array.from(desktop.querySelectorAll("button")).find(button => {
+    const box = button.getBoundingClientRect();
+    return box.width && tipX >= box.left && tipX <= box.right && tipY >= box.top && tipY <= box.bottom;
+  });
+  if (!cursor.hidden) target?.classList.add("target");
 }
 
 function show(app) {
@@ -37,10 +46,11 @@ function show(app) {
 function reset() {
   draft.value = "";
   notes.textContent = placeholder;
-  typing(false);
   wallpaper = 0;
   desktop.dataset.wallpaper = "0";
-  move(48, 43);
+  x = 48;
+  y = 43;
+  typing(false);
   show(null);
 }
 
@@ -71,6 +81,7 @@ function clickAtPointer() {
   move(x, y);
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
     cursor.animate([{scale: 1}, {scale: .68}, {scale: 1}], {duration: 260});
+    $("#pulse").animate([{scale: .3, opacity: 1}, {scale: 2.2, opacity: 0}], {duration: 450});
   }
   if (target) target.click();
   else show(null);
@@ -123,10 +134,13 @@ function typing(enabled) {
   $("#mouse").setAttribute("aria-pressed", String(!enabled));
   pad.hidden = $(".clicks").hidden = enabled;
   $(".typing").hidden = !enabled;
+  cursor.hidden = enabled;
   $(".hint span").textContent = enabled ? "Type on the TV!" : "Try the trackpad!";
   if (enabled) {
     mirror();
     draft.focus({preventScroll: true});
+  } else {
+    move(x, y);
   }
 }
 
@@ -162,6 +176,7 @@ $(".typing").addEventListener("click", event => {
 updateClock();
 setInterval(updateClock, 10000);
 reset();
+window.addEventListener("resize", () => move(x, y));
 
 $("#reset").addEventListener("click", reset);
 $("#setup").addEventListener("click", event => {
