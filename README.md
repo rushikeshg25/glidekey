@@ -18,7 +18,7 @@ Use an Android phone or tablet as a Bluetooth keyboard and trackpad for a comput
 4. In the computer’s Bluetooth settings, select the Android device name shown in GlideKey. Confirm the pairing code on both devices. Only accept a pairing you initiated.
 5. If the controller does not open automatically, select the computer from **Paired devices**. Check the name at the top before typing.
 
-Keep GlideKey visible and the screen unlocked. Tap **End** to disconnect. After your first successful connection with v0.2.0, tap **Reconnect to …** on Home. Choose **Other computers** to pair or select another device. Ending the session preserves the Bluetooth bond. Android controls the visibility window separately.
+Keep GlideKey visible and the screen unlocked. Tap **End** to disconnect. After your first successful connection, tap **Reconnect to …** on Home. Choose **Other computers** to pair or select another device. Ending the session preserves the Bluetooth bond. Android controls the visibility window separately.
 
 ## Controls
 

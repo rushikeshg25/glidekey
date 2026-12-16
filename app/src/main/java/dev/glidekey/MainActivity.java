@@ -160,9 +160,10 @@ public final class MainActivity extends Activity {
             return;
         }
         ui.add(page, ui.label("Pair a computer", 30, TEXT, true), 0, 28);
-        ui.add(page, ui.label("Make this device visible. In your computer’s Bluetooth settings, choose the name below and confirm the matching code.", 16, MUTED, false), 0, 12);
+        ui.add(page, ui.label("Make this device visible. In your computer’s Bluetooth settings, select this device. Only accept a request you started and check that both codes match.", 16, MUTED, false), 0, 12);
         String localName = adapter.getName();
-        TextView name = ui.label(localName == null ? "Check your device name in Bluetooth settings" : localName,
+        TextView name = ui.label(localName == null || localName.trim().isEmpty()
+            ? "Check your device name in Bluetooth settings" : localName,
             21, TEXT, true);
         name.setTextIsSelectable(true);
         ui.add(page, name, 0, 24);
