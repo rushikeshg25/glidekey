@@ -85,6 +85,7 @@ final class Keyboard extends ScrollView {
 
     private Button button(LinearLayout row, String label, Runnable action) {
         Button b = ui.action(label, false, () -> { ui.tick(this); action.run(); });
+        ui.keycap(b, false);
         ui.pad(b, 6, 8);
         b.setMinWidth(ui.dp(48));
         b.setMinimumWidth(ui.dp(48));
@@ -96,7 +97,12 @@ final class Keyboard extends ScrollView {
     }
 
     private Button key(LinearLayout row, String label, int code) {
-        return button(row, label, () -> press(code));
+        Button b = button(row, label, () -> press(code));
+        if (code >= 79 && code <= 82) {
+            b.setTextSize(21);
+            ui.pad(b, 3, 2);
+        }
+        return b;
     }
 
     private Button modifier(LinearLayout row, String label, int bit) {
@@ -146,7 +152,7 @@ final class Keyboard extends ScrollView {
             Button b = entry.getKey();
             if (b.isSelected() == selected) continue;
             b.setSelected(selected);
-            ui.paint(b, selected);
+            ui.keycap(b, selected);
         }
     }
 
@@ -167,6 +173,7 @@ final class Keyboard extends ScrollView {
                     press(code);
                     extra.dismiss();
                 });
+                ui.keycap(b, false);
                 ui.pad(b, 1, 6);
                 ui.add(row, b, 1, j == i ? 0 : 5);
             }
